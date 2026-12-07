@@ -2,38 +2,48 @@
 
 A job board for young people in Rwanda, built by NEURAL PIONEERS. Every job counts down to its application deadline.
 
-## What it does
+## Project structure
 
-- **Jobs:** live deadline countdowns, search and filters, saved jobs and categories.
-- **Accounts:** Worker, Job poster, Board team and Admin.
-- **Employer verification:** employers give their TIN and RDB, RCA or RGB registration and are checked by the board team.
-- **Application tracking:** 9 statuses, a progress tracker and a full history for every application.
-  - Interviews can be scheduled, rescheduled or cancelled, then followed by offers and hiring.
-  - Applications, CVs and status messages are encrypted so only the applicant and the employer can read them.
-- **Recruitment dashboard:** filters, applicant profiles and CVs, private notes and a public response record.
-- **Notification centre** for job seekers and employers.
-- **Job Check:** checks adverts and links for scam signs and fake government look-alikes, and finds the same job on AKAZI HUB.
-- **CV tailoring:** fits a CV to one job without adding anything untrue.
+```
+index.html            Frontend: the whole website (HTML, CSS, JavaScript)
+demo-backend.js       Frontend ↔ backend client (falls back to a browser-only demo if the backend isn't connected)
+api/                  Backend: Vercel Functions (Node.js 22+)
+  auth.js             Sign up, log in, log out, current user
+  db.js               Documents: read, write, delete, with access rules and protected application history
+  ai.js               Job Check and CV tailoring through Vercel AI Gateway
+  profiles.js         Display names for user ids
+  _lib/kv.js          Upstash Redis REST client (no dependencies)
+  _lib/session.js     Password hashing (scrypt) and signed session cookies
+  _lib/rules.js       Who may read or write each path
+  _lib/seed.js        First-run sample listings and official notices
+  _lib/http.js        JSON helpers
+package.json
+vercel.json
+```
 
-## Two ways it runs
+## Environment variables (Vercel → Project → Settings → Environment Variables)
 
-| | On claude.ai (artifact) | On this website (Vercel) |
-|---|---|---|
-| Sign-in | Claude account | Demo accounts (switch in the bottom-left bar) |
-| Data | Shared database, the same for every user | Kept in each visitor's browser only |
-| Job Check AI verdict and CV tailoring | Yes (Claude) | Not yet. The link check and AKAZI HUB search work |
+| Name | Where it comes from |
+|---|---|
+| `KV_REST_API_URL`, `KV_REST_API_TOKEN` | Added automatically when you connect an **Upstash for Redis** database (Vercel → Storage) |
+| `SESSION_SECRET` | A long random string (at least 32 characters) used to sign login cookies |
+| `AI_GATEWAY_MODEL` *(optional)* | Model ID for the AI assistant. Default: `anthropic/claude-sonnet-5.5` |
+| `AI_GATEWAY_API_KEY` *(optional)* | Only needed outside Vercel. On Vercel the AI Gateway uses the deployment's OIDC token |
+| `AI_REQUESTS_PER_HOUR` *(optional)* | AI requests allowed per user per hour. Default: 30 |
 
-`demo-backend.js` provides a stand-in for Claude's services when the page is not running inside Claude. The real website needs:
-- a database (for example Postgres)
-- sign-in
-- a server route that calls an AI model with an API key
+## Accounts and roles
 
-## Files
+- **The first account created becomes the board owner (Admin).**
+- **Board team:** people pick the Board team account type, and the Admin approves them under Accounts & team. Approval gives them the board team tools.
+- **Job posters:** employers' jobs stay hidden until the board team verifies the business.
+- **Privacy:** applications, CVs and status messages are encrypted in the browser, so only the applicant and the employer can read them.
+- **Protected history:** the server refuses any change to application history; entries can only be added.
 
-- `index.html`: the whole site (HTML, CSS and JavaScript in one file)
-- `demo-backend.js`: the in-browser demo data and the account switcher
-- `vercel.json`: static hosting settings
+## Local development
 
-## Run locally
-
-Open `index.html` in a browser, or run `npx serve .` and open the address it prints.
+```
+npm i -g vercel
+vercel link
+vercel env pull
+vercel dev
+```

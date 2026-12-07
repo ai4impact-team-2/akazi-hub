@@ -1,0 +1,11 @@
+{
+  "name": "akazi-hub",
+  "version": "1.0.0",
+  "private": true,
+  "description": "AKAZI HUB: job board for young people in Rwanda (static frontend + Vercel Functions backend).",
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "dev": "vercel dev"
+  }
+}
