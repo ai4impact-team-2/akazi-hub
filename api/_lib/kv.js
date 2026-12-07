@@ -1,8 +1,14 @@
 // Tiny Upstash Redis REST client (no dependencies).
 // Vercel's Upstash integration sets KV_REST_API_URL / KV_REST_API_TOKEN
 // (or UPSTASH_REDIS_REST_URL / UPSTASH_REDIS_REST_TOKEN).
-const URL_ = () => process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
-const TOKEN = () => process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
+// Also accepts a custom prefix chosen when connecting the store (e.g. AKAZI_HUB_KV_REST_API_URL).
+const findEnv = (...names) => {
+  for (const n of names) if (process.env[n]) return process.env[n];
+  const k = Object.keys(process.env).find((key) => names.some((n) => key.endsWith('_' + n)) && !key.includes('READ_ONLY'));
+  return k ? process.env[k] : undefined;
+};
+const URL_ = () => findEnv('KV_REST_API_URL', 'UPSTASH_REDIS_REST_URL');
+const TOKEN = () => findEnv('KV_REST_API_TOKEN', 'UPSTASH_REDIS_REST_TOKEN');
 
 export function kvConfigured() { return !!(URL_() && TOKEN()); }
 
