@@ -4,8 +4,13 @@
   "private": true,
   "description": "AKAZI HUB: job board for young people in Rwanda (static frontend + Vercel Functions backend).",
   "type": "module",
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "dev": "vercel dev"
+  },
+  "dependencies": {
+    "@vercel/analytics": "^2.0.1"
   }
 }
