@@ -7,11 +7,15 @@ A job board for young people in Rwanda, built by NEURAL PIONEERS. Every job coun
 ```
 index.html            Frontend: the whole website (HTML, CSS, JavaScript)
 demo-backend.js       Frontend ↔ backend client (falls back to a browser-only demo if the backend isn't connected)
+interview-room.js     Live interview room: video call, recording with consent, playback
 api/                  Backend: Vercel Functions (Node.js 22+)
   auth.js             Sign up, log in, log out, current user
   db.js               Documents: read, write, delete, with access rules and protected application history
   ai.js               Job Check and CV tailoring through Vercel AI Gateway
   profiles.js         Display names for user ids
+  rtc.js              Live interviews: connects the applicant's and employer's browsers
+  rec.js              Live interviews: stores and returns encrypted recordings (Vercel Blob)
+  _lib/room.js        Who may join an interview room
   _lib/kv.js          Upstash Redis REST client (no dependencies)
   _lib/session.js     Password hashing (scrypt) and signed session cookies
   _lib/rules.js       Who may read or write each path
@@ -30,6 +34,9 @@ vercel.json
 | `AI_GATEWAY_MODEL` *(optional)* | Model ID for the AI assistant. Default: `anthropic/claude-sonnet-5.5` |
 | `AI_GATEWAY_API_KEY` *(optional)* | Only needed outside Vercel. On Vercel the AI Gateway uses the deployment's OIDC token |
 | `AI_REQUESTS_PER_HOUR` *(optional)* | AI requests allowed per user per hour. Default: 30 |
+| `BLOB_READ_WRITE_TOKEN` | Added automatically when you connect a **Blob** store (Vercel → Storage). Needed to save interview recordings online |
+| `TURN_URLS`, `TURN_USERNAME`, `TURN_CREDENTIAL` *(recommended)* | A TURN relay for video calls on networks that block direct connections (common on mobile data). `TURN_URLS` is comma-separated, e.g. `turn:global.relay.metered.ca:80,turns:global.relay.metered.ca:443?transport=tcp` |
+| `CLOUDFLARE_TURN_KEY_ID`, `CLOUDFLARE_TURN_API_TOKEN` *(optional)* | Use Cloudflare's TURN service instead of the three variables above |
 
 ## Accounts and roles
 
@@ -38,6 +45,19 @@ vercel.json
 - **Job posters:** employers' jobs stay hidden until the board team verifies the business.
 - **Privacy:** applications, CVs and status messages are encrypted in the browser, so only the applicant and the employer can read them.
 - **Protected history:** the server refuses any change to application history; entries can only be added.
+
+## Live interviews
+
+1. **Schedule.** In Recruitment, the employer opens an applicant and chooses *Schedule interview*. “Live video interview on AKAZI HUB” is ticked by default.
+2. **Join.** At interview time, both press *Join live interview* on the application. The call runs in the browser (WebRTC): video goes directly between the two browsers, not through the server. No other app is needed.
+3. **Record (only with consent).** The employer presses *Record*. The applicant is asked and must press *Allow recording*. Either side can stop it at any time.
+4. **Store.** The employer's browser encrypts the recording in 10-second pieces, so only the employer and the applicant can watch it, and uploads them to Vercel Blob. If storage isn't connected or an upload fails, a full copy is downloaded to the employer's device instead.
+5. **Track.** The history of the application shows when the interview started and ended, the consent answer, and when a recording was saved or deleted. The applicant is notified when a recording is saved.
+6. **Watch.** Both people can watch or download the recording from the application. The employer can delete it.
+
+Setup: connect a Blob store (Vercel → Storage → Create → Blob) and add a TURN service (see the table above). Without TURN, some calls on mobile data will not connect.
+
+Privacy: recordings are personal data. Tell users how long you keep them, and delete them when they're no longer needed (Rwanda's Law N° 058/2021 on the protection of personal data and privacy).
 
 ## Local development
 

@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <script src="demo-backend.js"></script>
+<script src="interview-room.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AKAZI HUB</title>
@@ -343,6 +344,7 @@ nav .links a[aria-current=true]:not(.btn){background:var(--soft);color:var(--hot
 .tl time{font-size:12px;color:var(--mut);font-variant-numeric:tabular-nums}.tl .mv{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .tl .tmsg{margin:2px 0 0;padding:10px 12px;border-radius:12px;background:var(--soft);white-space:pre-wrap;overflow-wrap:anywhere}.tl .tmsg[data-l]::before{content:attr(data-l);display:block;font-size:11px;font-weight:700;color:var(--mut);margin-bottom:2px}
 .tl li.int .tmsg{background:color-mix(in srgb,var(--sun) 18%,var(--card));border:1px dashed color-mix(in srgb,var(--sun) 70%,transparent)}.tl li.int{--c:var(--sun)}
+.recrow{display:grid;gap:8px;padding:10px 0;border-top:1px solid var(--line)}.tl li.live{--c:var(--sky)}
 .ivbox{display:grid;gap:4px;padding:12px 14px;border-radius:14px;border:1.5px solid color-mix(in srgb,var(--sun) 60%,transparent);background:color-mix(in srgb,var(--sun) 12%,var(--card));font-size:14px}
 .acct{display:grid;gap:3px;padding:12px 14px;border-radius:14px;background:color-mix(in srgb,var(--sky) 10%,var(--card));border:1px solid color-mix(in srgb,var(--sky) 30%,transparent);font-size:14px;margin-bottom:12px}
 .mhead{display:flex;gap:14px;align-items:center}.h4{font:800 17px Archivo;margin:6px 0 2px}
@@ -427,7 +429,7 @@ nav .links a[aria-current=true]:not(.btn){background:var(--soft);color:var(--hot
 <section class="band faq sec" id="faq"><div class="wrap">
   <div class="head"><h2>Questions and answers</h2><form class="fsearch" id="fForm" role="search"><input id="fqs" type="search" placeholder="Search 25 questions, e.g. apply, RDB, verify" aria-label="Search questions"><button class="btn hot" type="submit">Search</button></form></div>
   <p class="mut hide" id="fNone">No question matches that search. Try another word.</p>
-  <div class="fcols" id="fcols"><div class="fgroup"><h3>About AKAZI HUB</h3><details class="fq"><summary>What is AKAZI HUB?</summary><p>A board that brings job openings for young people in Rwanda together in one place. Every job shows a live countdown to its deadline.</p></details><details class="fq"><summary>Is it free?</summary><p>Yes. Browsing, saving, applying and posting jobs (after your business is verified) are all free.</p></details><details class="fq"><summary>Who is it for?</summary><p>Mainly young people looking for a first job, an internship, part-time work, volunteering, short tasks or training. Anyone looking for work can use it.</p></details><details class="fq"><summary>What kinds of jobs are here?</summary><p>Full-time, part-time, internships, volunteer roles, gigs and short tasks, and training or scholarships, across technology, design, business, health, education, agriculture, hospitality, engineering and more.</p></details><details class="fq"><summary>What do the timer colours mean?</summary><p>Yellow: open. Orange: less than 24 hours left — apply to those first. Grey: closed, applications have stopped.</p></details></div><div class="fgroup"><h3>Job seekers</h3><details class="fq"><summary>How do I start?</summary><p>Open My dashboard → Looking for work, tick the kinds of work you want and add your skills, district and contact. Then press Save.</p></details><details class="fq"><summary>How do I hear about new jobs?</summary><p>New matching jobs appear under “Jobs for you”, and the yellow badge on “My dashboard” counts the ones you haven’t seen.</p></details><details class="fq"><summary>How do I apply?</summary><p>Open a job with “Details &amp; apply”, write a short message about why you fit and press “Send application”. Some jobs also give the employer’s own link or contact.</p></details><details class="fq"><summary>How do I track my application?</summary><p>Open Dashboard → My applications. Each one shows its current status (Submitted, Under review, Shortlisted, Interview scheduled, Interview completed, Offer made, Hired, Not selected or Withdrawn), a progress tracker and a dated history of every step.</p></details><details class="fq"><summary>How will I know about an interview?</summary><p>When the employer schedules, moves or cancels one, you get a notification under the bell at the top of the page. The date, time, place or link and instructions appear on your application, where you can reply.</p></details><details class="fq"><summary>Can I withdraw an application?</summary><p>Yes. Open the application in My applications and choose “Withdraw this application”. The employer is notified.</p></details><details class="fq"><summary>Who can read my application?</summary><p>Only you and that employer. Your message, profile, CV and every status update are encrypted so that nobody else, not even the board team, can read them. Others can see only that an application exists. Still, never include ID numbers, passwords or PINs.</p></details><details class="fq"><summary>Does AKAZI HUB guarantee me a job?</summary><p>No. We help you find and apply quickly; the employer decides who to hire.</p></details></div><div class="fgroup"><h3>Job posters (employers)</h3><details class="fq"><summary>Who can post jobs?</summary><p>Organisations legally registered in Rwanda: companies and enterprises registered with RDB, cooperatives with RCA, NGOs and associations with RGB, and public institutions.</p></details><details class="fq"><summary>How long does verification take?</summary><p>The board team checks your details by hand, usually within 1–2 working days. Your status shows at the top of the Hiring tab.</p></details><details class="fq"><summary>My verification was rejected. What now?</summary><p>Read the reason on the Hiring tab, correct your business details and save again.</p></details><details class="fq"><summary>How do I see my applicants?</summary><p>Open Dashboard → Recruitment. Filter by job or status, search by name or skills, and open any applicant to see their profile, experience, education and CV.</p></details><details class="fq"><summary>Can I change a job or its deadline?</summary><p>Yes. Edit any detail, set the days and hours left, add or remove a day, cancel the job at any time (and reopen it later), or delete it.</p></details><details class="fq"><summary>How do I update a candidate’s progress?</summary><p>In Recruitment, open the applicant and choose the next step: shortlist, schedule an interview, record the outcome, make an offer, hire or mark not selected. Add a message for the applicant and, if you like, an internal note only you can see. Each change is added to the history and the applicant is notified.</p></details><details class="fq"><summary>Can I add or change my logo?</summary><p>Yes. In Business details, press “Upload logo” or “Change logo”. It appears on every job you post.</p></details><details class="fq"><summary>Can my business be suspended?</summary><p>Yes. If the team finds false information or scam reports, they suspend it and its jobs are hidden.</p></details></div><div class="fgroup"><h3>Safety and your account</h3><details class="fq"><summary>How do I sign in?</summary><p>With your Claude account. There is no separate password for this board.</p></details><details class="fq"><summary>Why can’t I apply or post?</summary><p>You need at least Contributor access to this board. Ask the person who shared the link with you.</p></details><details class="fq"><summary>How do I spot a fake job?</summary><p>Never pay money to get a job. Be careful with jobs that ask for fees, passwords or bank details. Prefer jobs with the “✓ Verified” badge and press “Report this job” if anything looks wrong.</p></details><details class="fq"><summary>How do I change my details?</summary><p>Open My dashboard and edit your profile or business details, then save.</p></details></div></div>
+  <div class="fcols" id="fcols"><div class="fgroup"><h3>About AKAZI HUB</h3><details class="fq"><summary>What is AKAZI HUB?</summary><p>A board that brings job openings for young people in Rwanda together in one place. Every job shows a live countdown to its deadline.</p></details><details class="fq"><summary>Is it free?</summary><p>Yes. Browsing, saving, applying and posting jobs (after your business is verified) are all free.</p></details><details class="fq"><summary>Who is it for?</summary><p>Mainly young people looking for a first job, an internship, part-time work, volunteering, short tasks or training. Anyone looking for work can use it.</p></details><details class="fq"><summary>What kinds of jobs are here?</summary><p>Full-time, part-time, internships, volunteer roles, gigs and short tasks, and training or scholarships, across technology, design, business, health, education, agriculture, hospitality, engineering and more.</p></details><details class="fq"><summary>What do the timer colours mean?</summary><p>Yellow: open. Orange: less than 24 hours left — apply to those first. Grey: closed, applications have stopped.</p></details></div><div class="fgroup"><h3>Job seekers</h3><details class="fq"><summary>How do I start?</summary><p>Open My dashboard → Looking for work, tick the kinds of work you want and add your skills, district and contact. Then press Save.</p></details><details class="fq"><summary>How do I hear about new jobs?</summary><p>New matching jobs appear under “Jobs for you”, and the yellow badge on “My dashboard” counts the ones you haven’t seen.</p></details><details class="fq"><summary>How do I apply?</summary><p>Open a job with “Details &amp; apply”, write a short message about why you fit and press “Send application”. Some jobs also give the employer’s own link or contact.</p></details><details class="fq"><summary>How do I track my application?</summary><p>Open Dashboard → My applications. Each one shows its current status (Submitted, Under review, Shortlisted, Interview scheduled, Interview completed, Offer made, Hired, Not selected or Withdrawn), a progress tracker and a dated history of every step.</p></details><details class="fq"><summary>How will I know about an interview?</summary><p>When the employer schedules, moves or cancels one, you get a notification under the bell at the top of the page. The date, time, place or link and instructions appear on your application, where you can reply.</p></details><details class="fq"><summary>Can I do the interview on AKAZI HUB?</summary><p>Yes. When an employer schedules a live interview, a “Join live interview” button appears on your application. It opens a video call right here, with no other app. The employer can record it only if you agree, and you can stop the recording at any time. Only you and the employer can watch it.</p></details><details class="fq"><summary>Can I withdraw an application?</summary><p>Yes. Open the application in My applications and choose “Withdraw this application”. The employer is notified.</p></details><details class="fq"><summary>Who can read my application?</summary><p>Only you and that employer. Your message, profile, CV and every status update are encrypted so that nobody else, not even the board team, can read them. Others can see only that an application exists. Still, never include ID numbers, passwords or PINs.</p></details><details class="fq"><summary>Does AKAZI HUB guarantee me a job?</summary><p>No. We help you find and apply quickly; the employer decides who to hire.</p></details></div><div class="fgroup"><h3>Job posters (employers)</h3><details class="fq"><summary>Who can post jobs?</summary><p>Organisations legally registered in Rwanda: companies and enterprises registered with RDB, cooperatives with RCA, NGOs and associations with RGB, and public institutions.</p></details><details class="fq"><summary>How long does verification take?</summary><p>The board team checks your details by hand, usually within 1–2 working days. Your status shows at the top of the Hiring tab.</p></details><details class="fq"><summary>My verification was rejected. What now?</summary><p>Read the reason on the Hiring tab, correct your business details and save again.</p></details><details class="fq"><summary>How do I see my applicants?</summary><p>Open Dashboard → Recruitment. Filter by job or status, search by name or skills, and open any applicant to see their profile, experience, education and CV.</p></details><details class="fq"><summary>Can I change a job or its deadline?</summary><p>Yes. Edit any detail, set the days and hours left, add or remove a day, cancel the job at any time (and reopen it later), or delete it.</p></details><details class="fq"><summary>How do I update a candidate’s progress?</summary><p>In Recruitment, open the applicant and choose the next step: shortlist, schedule an interview, record the outcome, make an offer, hire or mark not selected. Add a message for the applicant and, if you like, an internal note only you can see. Each change is added to the history and the applicant is notified.</p></details><details class="fq"><summary>Can I add or change my logo?</summary><p>Yes. In Business details, press “Upload logo” or “Change logo”. It appears on every job you post.</p></details><details class="fq"><summary>Can my business be suspended?</summary><p>Yes. If the team finds false information or scam reports, they suspend it and its jobs are hidden.</p></details></div><div class="fgroup"><h3>Safety and your account</h3><details class="fq"><summary>How do I sign in?</summary><p>With your Claude account. There is no separate password for this board.</p></details><details class="fq"><summary>Why can’t I apply or post?</summary><p>You need at least Contributor access to this board. Ask the person who shared the link with you.</p></details><details class="fq"><summary>How do I spot a fake job?</summary><p>Never pay money to get a job. Be careful with jobs that ask for fees, passwords or bank details. Prefer jobs with the “✓ Verified” badge and press “Report this job” if anything looks wrong.</p></details><details class="fq"><summary>How do I change my details?</summary><p>Open My dashboard and edit your profile or business details, then save.</p></details></div></div>
   <div class="fask"><span><b>Still have a question?</b> Send a message to the board team. We reply to every message.</span><a class="btn" href="#contact" style="border-color:var(--sun);color:var(--sun)">Contact us</a></div>
 </div></section>
 <style>
@@ -487,7 +489,7 @@ const logoHtml=(org,logo)=>{const u=safeImg(logo);return u?`<img class="logo-b" 
 const splitKey=k=>{k=String(k);const i=k.lastIndexOf(':');return[k.slice(0,i),k.slice(i+1)]};
 const CICON={"Technology": "<rect x=\"3\" y=\"4\" width=\"18\" height=\"12\" rx=\"2\"/><path d=\"M8 20h8M12 16v4\"/>", "Design & media": "<path d=\"M12 3a9 9 0 1 0 0 18c1.1 0 2-.9 2-2 0-.5-.2-1-.5-1.3-.3-.4-.5-.8-.5-1.3 0-1.1.9-2 2-2h2.4A4.6 4.6 0 0 0 21 9.8C21 6 17 3 12 3z\"/><circle cx=\"7.5\" cy=\"11\" r=\"1\"/><circle cx=\"10\" cy=\"7\" r=\"1\"/><circle cx=\"15\" cy=\"7\" r=\"1\"/>", "Business & sales": "<rect x=\"3\" y=\"7\" width=\"18\" height=\"13\" rx=\"2\"/><path d=\"M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18\"/>", "Health": "<path d=\"M20.8 5.6a5 5 0 0 0-7.1 0L12 7.3l-1.7-1.7a5 5 0 0 0-7.1 7.1L12 21.5l8.8-8.8a5 5 0 0 0 0-7.1z\"/><path d=\"M12 10v5M9.5 12.5h5\"/>", "Education": "<path d=\"M2 9l10-5 10 5-10 5z\"/><path d=\"M6 11v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5M22 9v6\"/>", "Agriculture": "<path d=\"M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.5 19 2c1 2 2 4.2 2 8 0 5.5-4.8 10-10 10z\"/><path d=\"M2 21c0-3 1.9-5.4 5.2-6.1 2.3-.5 4.8-2 5.8-4.9\"/>", "Hospitality & tourism": "<path d=\"M3 11h14v4a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5z\"/><path d=\"M17 12h1.5a2.5 2.5 0 0 1 0 5H17M7 3v4M11 3v4\"/>", "Engineering": "<path d=\"M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z\"/>", "Other": "<circle cx=\"6\" cy=\"6\" r=\"2\"/><circle cx=\"18\" cy=\"6\" r=\"2\"/><circle cx=\"6\" cy=\"18\" r=\"2\"/><circle cx=\"18\" cy=\"18\" r=\"2\"/>"};
 const ico=d=>`<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
-const S={notices:{},wapps:{},eapps:{},keys:{},prof:null,notes:{},wf:{st:'',q:''},ef:{job:'',st:'',q:''},assets:null,downloads:null,contact:{},accounts:{},blocked:{},account:undefined,owner:false,role:'worker',atab:'up',myName:'',db:null,user:null,uid:null,admin:false,canWrite:null,readOnly:false,posters:{},verify:{},apps:{},reports:{},me:null,loaded:false,tab:'work',editId:null,names:{},cat:''};
+const S={notices:{},wapps:{},eapps:{},keys:{},prof:null,notes:{},wf:{st:'',q:''},ef:{job:'',st:'',q:''},assets:null,downloads:null,contact:{},accounts:{},blocked:{},account:undefined,owner:false,role:'worker',atab:'up',myName:'',db:null,user:null,uid:null,admin:false,canWrite:null,readOnly:false,posters:{},verify:{},apps:{},reports:{},ivrec:{},me:null,loaded:false,tab:'work',editId:null,names:{},cat:''};
 
 /* ---------- helpers ---------- */
 let tt;function toast(t){const e=$('#toast');e.textContent=t;e.classList.remove('hide');clearTimeout(tt);tt=setTimeout(()=>e.classList.add('hide'),3200)}
@@ -693,9 +695,11 @@ function rec(id,wid,a){
       if(x.type==='submit')hist.push({...x,to:'submitted'});
       else if(x.type==='withdraw'&&!FINAL.has(status)){hist.push({...x,p,from:status,to:'withdrawn'});status='withdrawn'}
       else if(x.type==='reply'){hist.push({...x,p});if(interview)reply={...p,t:x.t}}
+      else if(x.type==='live')hist.push({...x,p,live:true});
       continue;
     }
     if(p===undefined||p===null){unknown=true;hist.push({...x,p:null});continue}
+    if(p.kind==='live'){hist.push({...x,p,live:true});continue}
     if(!(NEXT[status]||[]).includes(p.to)){hist.push({...x,p,invalid:true});continue}
     if(p.to==='interview'){interview={...p.interview,t:x.t};reply=null}
     else if(status==='interview'&&p.to==='interviewed')interview={...interview,done:true};
@@ -735,6 +739,13 @@ async function employerMove(id,payload){
   const old=S.eapps[S.uid]?.apps?.[id]||{w:fresh.wid,job:fresh.job,ev:[]};
   const entry={...clone(old),w:fresh.wid,job:fresh.job,ev:[...(old.ev||[]),{t:now,by:S.uid,env}],first:old.first||now,last:now,closed:FINAL.has(payload.to)};
   return putE(id,entry);
+}
+// Live interview events (started, recorded, ended) are added to the history without changing the status.
+async function employerLog(id,payload){
+  const r=findRec(id);if(!r||r.pid!==S.uid)return false;
+  const now=Date.now(),env=await sealJ({...payload,kind:'live'},[S.uid,r.wid]);
+  const old=S.eapps[S.uid]?.apps?.[id]||{w:r.wid,job:r.job,ev:[]};
+  return putE(id,{...clone(old),w:r.wid,job:r.job,ev:[...(old.ev||[]),{t:now,by:S.uid,env}],first:old.first||now,last:now,closed:!!old.closed});
 }
 async function workerEvent(id,type,payload){
   const a=myW()[id];if(!a)return false;
@@ -814,10 +825,10 @@ function tracker(r){
   return`<ol class="trk" aria-label="Recruitment progress">${FLOW.map((s,i)=>`<li class="${i<reached||(!end&&i===reached&&s==='hired')?'done':''} ${!end&&i===reached?'cur':''}"><span>${esc(ST[s])}</span></li>`).join('')}</ol>
   <p class="trknow">Current status: ${badge(r.status)}${end?' <span class="note">— the process ended here</span>':''}</p>`;
 }
-function ivHtml(iv,reply){
+function ivHtml(iv,reply,id){
   if(!iv)return'';const link=safeUrl(iv.link);
   return`<div class="ivbox"><b>${iv.done?'Interview (completed)':'Interview'}</b>
-   <span><b>When:</b> ${esc(iv.when?fmtDate(iv.when):'')}</span>${iv.place?`<span>Place: ${esc(iv.place)}</span>`:''}${link?`<span>Online: <a href="${esc(link)}" target="_blank" rel="noopener">${esc(link)}</a></span>`:''}
+   <span><b>When:</b> ${esc(iv.when?fmtDate(iv.when):'')}</span>${iv.live?`<span>Online: <b>live video interview on AKAZI HUB</b></span>`:''}${iv.live&&id&&!iv.done?`<span class="row" style="margin:4px 0"><button class="btn sm hot" type="button" data-live="${esc(id)}">Join live interview</button><span class="note">Opens your camera and microphone here. It can be recorded only if both of you agree.</span></span>`:''}${iv.place?`<span>Place: ${esc(iv.place)}</span>`:''}${link?`<span>Online: <a href="${esc(link)}" target="_blank" rel="noopener">${esc(link)}</a></span>`:''}
    ${iv.instr?`<span>Instructions: ${esc(iv.instr)}</span>`:''}${iv.info?`<span>More information: ${esc(iv.info)}</span>`:''}
    ${reply?`<span class="note">Applicant’s reply: ${esc(ANS[reply.answer]||'')}${reply.msg?' — “'+esc(reply.msg)+'”':''}</span>`:''}</div>`;
 }
@@ -829,8 +840,10 @@ function timeline(r,mode){
       if(h.type==='submit')items.push({t:h.t,to:'submitted',title:'Application submitted',who});
       else if(h.type==='withdraw')items.push({t:h.t,to:'withdrawn',from:h.from,title:'Application withdrawn',who,msg:h.p?.msg});
       else if(h.type==='reply')items.push({t:h.t,title:ANS[h.p?.answer]||'Replied to the interview',who,msg:h.p?.msg});
+      else if(h.type==='live')items.push({t:h.t,title:liveTitle(h.p),who,live:true});
     }else{
       if(!h.p){items.push({t:h.t,title:'An update that can’t be read on this device'});continue}
+      if(h.live){items.push({t:h.t,title:liveTitle(h.p),who:mode==='w'?org:nameOf(h.by)+(h.by===S.uid?' (you)':''),live:true});continue}
       if(h.invalid)continue;
       const k=h.p.kind,title=k==='reschedule'?'Interview rescheduled':k==='cancel'?'Interview cancelled':'Status changed';
       items.push({t:h.t,from:h.from,to:h.to,title,who:mode==='w'?org:nameOf(h.by)+(h.by===S.uid?' (you)':''),msg:h.p.msg,iv:h.to==='interview'?h.p.interview:null,msgLabel:'Message to applicant'});
@@ -838,7 +851,7 @@ function timeline(r,mode){
   }
   if(mode==='e')for(const n of (S.notes?.[r.id]||[]))items.push({t:n.t,title:'Internal note',internal:true,msg:n.text,who:'Only you can see this'});
   items.sort((a,b)=>a.t-b.t);
-  return`<ol class="tl">${items.map(it=>`<li class="${it.internal?'int':''}" style="--c:var(--st-${esc(it.to||'none')})"><time>${esc(fmtDate(it.t))}</time><b>${esc(it.title)}</b>
+  return`<ol class="tl">${items.map(it=>`<li class="${it.internal?'int':''}${it.live?' live':''}" style="--c:var(--st-${esc(it.to||'none')})"><time>${esc(fmtDate(it.t))}</time><b>${esc(it.title)}</b>
    ${it.to&&it.from?`<span class="mv">${badge(it.from)} → ${badge(it.to)}</span>`:it.to?`<span class="mv">${badge(it.to)}</span>`:''}
    ${it.who?`<span class="note">By ${esc(it.who)}</span>`:''}${it.msg?`<p class="tmsg"${it.msgLabel?` data-l="${esc(it.msgLabel)}"`:''}>${esc(it.msg)}</p>`:''}${it.iv?ivHtml(it.iv):''}</li>`).join('')}</ol>`;
 }
@@ -869,8 +882,8 @@ function showMyApp(id){
   const upcoming=r.status==='interview'&&r.interview;
   openModal(`<div class="mhead">${logo(r.pid,j?.org,'lg')}<div><h3 id="mTitle">${esc(j?.title||'Job no longer listed')}</h3><div class="org">${esc(j?.org||'')}${j?.location?' · '+esc(j.location):''}</div></div></div>
    ${tracker(r)}
-   ${upcoming?ivHtml(r.interview,r.reply)+`<form class="f" id="replyForm" data-app="${esc(id)}"><b>Reply to the invitation</b><div class="chips">${Object.entries({accept:'I’ll attend',change:'Ask for another time',decline:'I can’t attend'}).map(([k,l],i)=>`<label><input type="radio" name="ans" value="${k}" ${i?'':'checked'}> ${l}</label>`).join('')}</div><label>Message to the employer (optional)<textarea id="rpMsg" rows="2" maxlength="600"></textarea></label><button class="btn hot" type="submit">Send reply</button></form>`:''}
-   <h4 class="h4">History</h4>${timeline(r,'w')}
+   ${upcoming?ivHtml(r.interview,r.reply,id)+`<form class="f" id="replyForm" data-app="${esc(id)}"><b>Reply to the invitation</b><div class="chips">${Object.entries({accept:'I’ll attend',change:'Ask for another time',decline:'I can’t attend'}).map(([k,l],i)=>`<label><input type="radio" name="ans" value="${k}" ${i?'':'checked'}> ${l}</label>`).join('')}</div><label>Message to the employer (optional)<textarea id="rpMsg" rows="2" maxlength="600"></textarea></label><button class="btn hot" type="submit">Send reply</button></form>`:''}
+   ${recPanel(id,'w')}<h4 class="h4">History</h4>${timeline(r,'w')}
    <details><summary>What I sent</summary><p class="desc">${esc(me.msg||'')}</p><p class="note">Contact: ${esc(me.contact||me.phone||me.email||'—')}${me.cv?' · CV attached: '+esc(me.cv.name):''}</p></details>
    ${FINAL.has(r.status)?'':`<form class="f" id="wdForm" data-app="${esc(id)}"><details><summary>Withdraw this application</summary><label>Reason (optional, sent to the employer)<textarea id="wdMsg" rows="2" maxlength="600"></textarea></label><button class="btn" type="submit">Withdraw application</button></details></form>`}
    ${j?`<button class="btn sm" type="button" data-open="${esc(j.key)}">View the job</button>`:''}`);
@@ -923,6 +936,7 @@ function actForm(id,to,k){
   const d=old.when?new Date(old.when):new Date(Date.now()+3*DAY);
   return`<form class="f panel" id="moveForm" data-app="${esc(id)}" data-to="${esc(to)}" data-k="${esc(k)}"><h4 class="h4">${esc(k==='reschedule'?'Reschedule interview':k==='cancel'?'Cancel interview':ACT[to])}</h4>
    ${iv?`<div class="two"><label>Interview date<input type="date" id="ivDate" required value="${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}"></label><label>Time<input type="time" id="ivTime" required value="${pad(d.getHours())}:${pad(d.getMinutes())}"></label></div>
+   <div class="chips"><label><input type="checkbox" id="ivLive" ${old.live||!old.when?'checked':''}> Live video interview on AKAZI HUB (no other app needed)</label></div>
    <label>Location (if in person)<input id="ivPlace" maxlength="160" value="${esc(old.place||'')}" placeholder="e.g. KG 7 Ave, 2nd floor"></label><label>Online meeting link (https, if online)<input id="ivLink" type="url" maxlength="300" value="${esc(old.link||'')}" placeholder="https://"></label>
    <label>Instructions<textarea id="ivInstr" rows="2" maxlength="600" placeholder="What to bring, who to ask for">${esc(old.instr||'')}</textarea></label><label>Additional information<textarea id="ivInfo" rows="2" maxlength="600">${esc(old.info||'')}</textarea></label>`:''}
    <label>Message to the applicant<textarea id="mvMsg" rows="3" maxlength="1500">${esc(dflt||'')}</textarea></label>
@@ -932,8 +946,8 @@ function actForm(id,to,k){
 function showCand(id){
   const r=findRec(id);if(!r||r.pid!==S.uid)return;$('#mBox').dataset.app=id;const p=applicant(r)||{},j=jobOf(r.job);
   openModal(`<div class="mhead"><span class="alogo lg" aria-hidden="true">${esc((p.name||'?').charAt(0).toUpperCase())}</span><div><h3 id="mTitle">${esc(p.name||candName(r))}</h3><div class="org">Applied for ${esc(j?.title||'a job')} · ${esc(fmtDate(r.at))}</div></div></div>
-   ${tracker(r)}${r.status==='interview'?ivHtml(r.interview,r.reply):''}
-   <div class="panel"><h4 class="h4">Decide the next step</h4>${actions(r)}</div>
+   ${tracker(r)}${r.status==='interview'?ivHtml(r.interview,r.reply,id):''}
+   <div class="panel"><h4 class="h4">Decide the next step</h4>${actions(r)}</div>${recPanel(id,'e')}
    <div class="dgrid"><div class="panel"><h4 class="h4">Profile</h4>
      <span><b>Contact:</b> ${esc([p.contact,p.phone,p.email].filter(Boolean).join(' · ')||'—')}</span>${p.district?`<span><b>District:</b> ${esc(p.district)}</span>`:''}${p.skills?`<span><b>Skills:</b> ${esc(p.skills)}</span>`:''}${p.summary?`<p class="desc">${esc(p.summary)}</p>`:''}
      <b>Experience</b>${(p.exp||[]).length?`<ul class="cvl">${p.exp.map(e=>`<li><b>${esc(e.role)}</b> — ${esc(e.org)} <span class="note">${esc([e.from,e.to].filter(Boolean).join(' – '))}</span>${e.desc?`<br>${esc(e.desc)}`:''}</li>`).join('')}</ul>`:'<span class="mut">None listed</span>'}
@@ -945,6 +959,60 @@ function showCand(id){
    <h4 class="h4">Full history</h4>${timeline(r,'e')}`);
 }
 
+/* ---- live interviews and recordings ---- */
+const LIVE={start:'Live interview started on AKAZI HUB',end:'Live interview ended','rec-start':'Recording started (both agreed)','rec-saved':'Interview recording saved','rec-deleted':'Interview recording deleted'};
+const durTxt=ms=>{const s=Math.round((ms||0)/1000),m=Math.floor(s/60);return m?`${m} min ${s%60} s`:`${s} s`};
+function liveTitle(p){
+  if(!p)return'Live interview';
+  if(p.what==='consent')return p.stopped?'Stopped the recording':p.ok?'Agreed to record the interview':'Did not agree to recording';
+  if(p.what==='rec-saved'&&p.saved===false)return'Recording kept on the employer’s device (not uploaded)';
+  return(LIVE[p.what]||'Live interview')+(p.dur?` · ${durTxt(p.dur)}`:'');
+}
+function joinLive(id){
+  if(!window.AkaziRoom){toast('The interview room didn’t load. Reload the page and try again.');return}
+  const why=AkaziRoom.unavailable();if(why){toast(why);return}
+  const r=findRec(id);if(!r||(r.pid!==S.uid&&r.wid!==S.uid))return;
+  if(r.status!=='interview'){toast('This interview is no longer scheduled.');return}
+  const emp=r.pid===S.uid,j=jobOf(r.job);
+  closeModal();
+  AkaziRoom.open({app:id,w:r.wid,role:emp?'e':'w',peerName:emp?candName(r):(j?.org||'the employer'),title:'Interview · '+(j?.title||'job'),
+    onLog:p=>emp?employerLog(id,p):workerEvent(id,'live',{...p,kind:'live'}),
+    onRec:m=>emp?saveRec(id,m):false,
+    onClose:()=>{emp?showCand(id):showMyApp(id);renderDash()}});
+}
+// Recording details are encrypted for the employer and the applicant, like the rest of the application.
+async function saveRec(id,m){
+  const r=findRec(id);if(!r||r.pid!==S.uid)return false;
+  const env=await sealJ({key:m.key,a:m.a,mime:m.mime},[S.uid,r.wid]);
+  const cur=clone(S.ivrec[S.uid]||{items:{}});cur.items=cur.items||{};
+  cur.items[m.rid]={app:id,w:r.wid,t:m.t,end:m.end,dur:m.dur,n:m.n,missing:m.missing||0,state:m.state,env};
+  S.ivrec[S.uid]=cur;const body=clone(cur);return write('ivrec/'+S.uid,x=>x.set(body));
+}
+function recsFor(id){const out=[];for(const [pid,d] of Object.entries(S.ivrec||{}))for(const [rid,x] of Object.entries(d?.items||{}))if(x&&x.app===id&&(pid===S.uid||x.w===S.uid))out.push({...x,rid,pid});return out.sort((a,b)=>b.t-a.t)}
+function recPanel(id,mode){
+  const rs=recsFor(id);if(!rs.length)return'';
+  return`<div class="panel"><h4 class="h4">Interview recordings</h4><p class="note" style="margin:0">Encrypted: only you and the ${mode==='e'?'applicant':'employer'} can watch ${rs.length>1?'these':'this'}.</p>
+   ${rs.map(x=>{const k=esc(x.pid+':'+x.rid);return`<div class="recrow"><span><b>${esc(fmtDate(x.t))}</b> · ${esc(durTxt(x.dur))}${x.state!=='done'?' · <span class="note">interrupted before it was stopped</span>':''}${x.missing?` · <span class="note">${x.missing} part(s) missing</span>`:''}</span>
+    <div class="acts2"><button class="btn sm hot" type="button" data-recplay="${k}">Watch</button><button class="btn sm" type="button" data-recdl="${k}">Download</button>${mode==='e'?`<button class="btn sm" type="button" data-recdel="${k}">Delete</button>`:''}</div><div class="recview" id="rv-${esc(x.rid)}"></div></div>`}).join('')}</div>`;
+}
+async function recAction(b,d){
+  const [pid,rid]=(d.recplay||d.recdl||d.recdel).split(':'),x=S.ivrec[pid]?.items?.[rid];if(!x)return;
+  if(d.recdel){
+    if(pid!==S.uid)return;
+    if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to delete for good';return}
+    b.disabled=true;
+    try{await AkaziRoom.remove({app:x.app,w:x.w,rid})}catch(e){b.disabled=false;toast(e.message||'Could not delete the recording.');return}
+    const cur=clone(S.ivrec[S.uid]);delete cur.items[rid];S.ivrec[S.uid]=cur;
+    if(await write('ivrec/'+S.uid,r=>r.set(clone(cur)))){await employerLog(x.app,{what:'rec-deleted'});toast('Recording deleted.')}
+    showCand(x.app);return;
+  }
+  const m=await openJ(x.env);if(!m){toast('This recording can’t be opened on this device.');return}
+  const meta={...m,app:x.app,w:x.w,rid};
+  if(d.recplay){AkaziRoom.play(meta,$('#rv-'+rid));return}
+  b.disabled=true;b.textContent='Preparing…';
+  AkaziRoom.download(meta,'AKAZI-HUB-interview-'+new Date(x.t).toISOString().slice(0,10)).catch(e=>toast(e.message||'Download failed.')).then(()=>{b.disabled=false;b.textContent='Download'});
+}
+
 /* ---- notifications ---- */
 function notifs(){
   const out=[];if(!S.uid)return out;
@@ -952,6 +1020,7 @@ function notifs(){
     const jt=jobOf(r.job)?.title||'a job';
     out.push({id:r.id+':s',t:r.at,app:r.id,side:'w',title:'Application submitted',body:`Your application for ${jt} was sent.`});
     for(const h of r.hist)if(h.side==='e'&&h.p&&!h.invalid){
+      if(h.live){if(h.p.what==='rec-saved'&&h.p.saved!==false)out.push({id:r.id+':'+h.t,t:h.t,app:r.id,side:'w',title:'Interview recording saved',body:`${jt}: you can watch it in My applications.`});continue}
       const k=h.p.kind,title=k==='reschedule'?'Interview rescheduled':k==='cancel'?'Interview cancelled':{review:'Your application is being reviewed',shortlisted:'You’ve been shortlisted',interview:'Interview invitation',interviewed:'Interview marked as completed',offer:'You received an employment offer',hired:'You’re hired — congratulations!',rejected:'Recruitment decision'}[h.to];
       out.push({id:r.id+':'+h.t,t:h.t,app:r.id,side:'w',title,body:jt+(h.to==='rejected'?': not selected':'')+(h.p.msg?' — '+h.p.msg:'')});
     }
@@ -959,7 +1028,7 @@ function notifs(){
   for(const r of empRecs()){
     const jt=jobOf(r.job)?.title||'your job',nm=candName(r);
     out.push({id:r.id+':n',t:r.at,app:r.id,side:'e',title:'New application',body:`${nm} applied for ${jt}.`});
-    for(const h of r.hist)if(h.side==='w'&&h.type!=='submit')out.push({id:r.id+':'+h.t,t:h.t,app:r.id,side:'e',title:h.type==='withdraw'?'Application withdrawn':'Interview response',body:`${nm}: ${h.type==='withdraw'?'withdrew from '+jt:(ANS[h.p?.answer]||'replied')}${h.p?.msg?' — '+h.p.msg:''}`});
+    for(const h of r.hist)if(h.side==='w'&&h.type!=='submit'&&h.type!=='live')out.push({id:r.id+':'+h.t,t:h.t,app:r.id,side:'e',title:h.type==='withdraw'?'Application withdrawn':'Interview response',body:`${nm}: ${h.type==='withdraw'?'withdrew from '+jt:(ANS[h.p?.answer]||'replied')}${h.p?.msg?' — '+h.p.msg:''}`});
   }
   return out.sort((a,b)=>b.t-a.t).slice(0,80);
 }
@@ -1368,6 +1437,8 @@ document.addEventListener('click',ev=>{
   if(b.id==='nClose'){closeNotif();return}
   if(d.napp){closeNotif();d.nside==='e'?showCand(d.napp):showMyApp(d.napp);return}
   if(d.wapp){showMyApp(d.wapp);return}
+  if(d.live){joinLive(d.live);return}
+  if(d.recplay||d.recdl||d.recdel){recAction(b,d);return}
   if(d.jc){closeModal();if(JC.turns.length)jcReset();JC.job=d.jc;renderNotices();$('#jcJob').value=d.jc;$('#check').scrollIntoView({behavior:'smooth'});$('#jcText').focus();return}
   if(b.id==='jcStop'){JC.ctl?.abort();return}
   if(b.id==='tlStop'){TL.ctl?.abort();return}
@@ -1419,8 +1490,8 @@ document.addEventListener('submit',ev=>{
     workerEvent(id,'withdraw',{msg:v('wdMsg')}).then(ok=>{if(ok){toast('Application withdrawn.');showMyApp(id);renderDash()}});return}
   if(f.id==='moveForm'){const id=f.dataset.app,to=f.dataset.to,k=f.dataset.k;const payload={to,kind:k||undefined,msg:v('mvMsg')};
     if(to==='interview'){const when=new Date(v('ivDate')+'T'+v('ivTime')).getTime();if(!(when>Date.now())){toast('Pick an interview date and time in the future.');return}
-      const link=v('ivLink');if(link&&!safeUrl(link)){toast('The meeting link must start with https://');return}if(!v('ivPlace')&&!link){toast('Add a location or an online meeting link.');return}
-      payload.interview={when,place:v('ivPlace'),link,instr:v('ivInstr'),info:v('ivInfo')}}
+      const link=v('ivLink');if(link&&!safeUrl(link)){toast('The meeting link must start with https://');return}const live=!!f.querySelector('#ivLive')?.checked;if(!v('ivPlace')&&!link&&!live){toast('Choose a live interview on AKAZI HUB, or add a location or an online meeting link.');return}
+      payload.interview={when,place:v('ivPlace'),link,live,instr:v('ivInstr'),info:v('ivInfo')}}
     const note=v('mvNote'),btn=f.querySelector('button[type=submit]');btn.disabled=true;
     employerMove(id,payload).then(async ok=>{btn.disabled=false;if(!ok)return;if(note)await addNote(id,(to==='interviewed'?'Interview outcome: ':'')+note);toast('Saved. The applicant has been notified.');document.activeElement?.blur();showCand(id);renderDash()});return}
   if(f.id==='noteForm'){const id=f.dataset.app,t=v('ntMsg');if(!t)return;addNote(id,t).then(ok=>{if(ok){toast('Note saved.');showCand(id)}});return}
@@ -1544,6 +1615,7 @@ renderGrid();renderDash();
   db.collection('keys').onSnapshot(s=>{fill('keys',s);if(!keysIn){keysIn=true;ensureKeys()}renderDash()},()=>{});
   db.collection('wapps').onSnapshot(s=>{fill('wapps',s);decryptPass();renderAll()},()=>{});
   db.collection('eapps').onSnapshot(s=>{fill('eapps',s);decryptPass();renderAll()},()=>{});
+  db.collection('ivrec').onSnapshot(s=>{fill('ivrec',s);renderDash()},()=>{});
   if(S.uid)db.doc(`data/users/${S.uid}/profile`).onSnapshot(s=>{S.prof=s.exists?clone(s.data()):(S.prof||null);S.profLoaded=true;migrateLegacy();renderDash()},()=>{});
   if(S.uid)db.doc(`data/users/${S.uid}/notes`).onSnapshot(s=>{S.notes=s.exists?clone(s.data()):(S.notes||{});renderDash()},()=>{});
   window.claude.use('downloads').then(d=>{S.downloads=d||null}).catch(()=>{});

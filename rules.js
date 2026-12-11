@@ -16,6 +16,8 @@ const RULES = [
   { path: 'wapps', read: 'view', write: 'owner' }, { path: 'wapps/{self}', read: 'view', write: 'interact' },
   { path: 'eapps', read: 'view', write: 'owner' }, { path: 'eapps/{self}', read: 'view', write: 'interact' },
   { path: 'cvs', read: 'view', write: 'owner' }, { path: 'cvs/{self}', read: 'view', write: 'interact' },
+  // Live interview recordings: details are encrypted for the employer and the applicant only.
+  { path: 'ivrec', read: 'view', write: 'owner' }, { path: 'ivrec/{self}', read: 'view', write: 'interact' },
 ];
 // What people who are not signed in may read on the public website.
 const PUBLIC = ['posters', 'verify', 'notices', 'blocked'];
