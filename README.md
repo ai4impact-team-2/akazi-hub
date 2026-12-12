@@ -11,7 +11,8 @@ interview-room.js     Live interview room: video call, recording with consent, p
 api/                  Backend: Vercel Functions (Node.js 22+)
   auth.js             Sign up, log in, log out, current user
   db.js               Documents: read, write, delete, with access rules and protected application history
-  ai.js               Job Check and CV tailoring through Vercel AI Gateway
+  ai.js               Job Check and CV Coach through Vercel AI Gateway
+  jobpage.js          CV Coach: reads the text of a public job advert link
   profiles.js         Display names for user ids
   rtc.js              Live interviews: connects the applicant's and employer's browsers
   rec.js              Live interviews: stores and returns encrypted recordings (Vercel Blob)
@@ -33,7 +34,8 @@ vercel.json
 | `SESSION_SECRET` | A long random string (at least 32 characters) used to sign login cookies |
 | `AI_GATEWAY_MODEL` *(optional)* | Model ID for the AI assistant. Default: `anthropic/claude-sonnet-5.5` |
 | `AI_GATEWAY_API_KEY` *(optional)* | Only needed outside Vercel. On Vercel the AI Gateway uses the deployment's OIDC token |
-| `AI_REQUESTS_PER_HOUR` *(optional)* | AI requests allowed per user per hour. Default: 30 |
+| `AI_REQUESTS_PER_HOUR` *(optional)* | AI requests allowed per user per hour (Job Check and CV Coach together). Default: 30 |
+| `JOBPAGE_REQUESTS_PER_HOUR` *(optional)* | Job links CV Coach may read per user per hour. Default: 20 |
 | `BLOB_READ_WRITE_TOKEN` | Added automatically when you connect a **Blob** store (Vercel → Storage). Needed to save interview recordings online |
 | `TURN_URLS`, `TURN_USERNAME`, `TURN_CREDENTIAL` *(recommended)* | A TURN relay for video calls on networks that block direct connections (common on mobile data). `TURN_URLS` is comma-separated, e.g. `turn:global.relay.metered.ca:80,turns:global.relay.metered.ca:443?transport=tcp` |
 | `CLOUDFLARE_TURN_KEY_ID`, `CLOUDFLARE_TURN_API_TOKEN` *(optional)* | Use Cloudflare's TURN service instead of the three variables above |
@@ -45,6 +47,17 @@ vercel.json
 - **Job posters:** employers' jobs stay hidden until the board team verifies the business.
 - **Privacy:** applications, CVs and status messages are encrypted in the browser, so only the applicant and the employer can read them.
 - **Protected history:** the server refuses any change to application history; entries can only be added.
+
+## CV Coach
+
+Job seekers find it in Dashboard → My CV & profile, or with *Tailor my CV for this job* on any job.
+
+1. **Show the job.** Paste the job description, paste a link (CV Coach reads public pages; sites that need a login, like LinkedIn, can't be read), add a screenshot, or pick a job on AKAZI HUB.
+2. **Answer a few questions.** CV Coach compares the job with the saved profile and asks 2–4 questions at a time about missing experience, volunteering, activities, hobbies, languages and results.
+3. **Get the CV.** It writes a CV tailored to the job, with reasons the person fits, honest gaps, and a suggested application message. Ask for changes in the chat (shorter, in French, more about customer service…).
+4. **Use it.** Save it for the job (it's attached automatically when they apply), download it, or copy the text.
+
+CV Coach only uses facts from the profile and the chat. It never invents employers, schools, dates or skills.
 
 ## Live interviews
 
