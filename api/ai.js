@@ -35,7 +35,7 @@ export async function POST(req) {
     const r = await fetch((process.env.AI_GATEWAY_URL || 'https://ai-gateway.vercel.sh/v1') + '/chat/completions', {
       method: 'POST',
       headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ model: MODEL(), messages, max_tokens: 2000, user: user.uid }),
+      body: JSON.stringify({ model: MODEL(), messages, max_tokens: Math.min(Math.max(Number(b.maxTokens) || 2000, 256), 4000), user: user.uid }),
     });
     const j = await r.json().catch(() => ({}));
     if (!r.ok) {

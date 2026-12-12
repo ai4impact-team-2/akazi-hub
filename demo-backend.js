@@ -151,7 +151,7 @@ function startServer(me){
     var imgs=opts.images?(opts.images instanceof Blob?[opts.images]:Array.prototype.slice.call(opts.images)):[];
     var ctl=new AbortController();if(opts.signal){if(opts.signal.aborted)return Promise.reject({code:'cancelled'});opts.signal.addEventListener('abort',function(){ctl.abort()})}
     return Promise.all(imgs.slice(0,1).map(toDataUrl)).then(function(urls){
-      return api('/api/ai',{method:'POST',signal:ctl.signal,body:JSON.stringify({messages:msgs,images:urls,json:!!asJson})});
+      return api('/api/ai',{method:'POST',signal:ctl.signal,body:JSON.stringify({messages:msgs,images:urls,json:!!asJson,maxTokens:opts.maxTokens||undefined})});
     }).then(function(r){if(opts.onText)try{opts.onText({text:r.text,delta:r.text})}catch(e){}return{text:r.text,truncated:!!r.truncated,modelTierApplied:'default'}},function(e){if(ctl.signal.aborted)throw{code:'cancelled'};throw e});
   }
   function parseJson(t){try{return JSON.parse(t)}catch(e){}var f=/```(?:json)?\s*([\s\S]*?)```/.exec(t);if(f){try{return JSON.parse(f[1])}catch(e){}}var a=t.search(/[\[{]/),b=Math.max(t.lastIndexOf('}'),t.lastIndexOf(']'));if(a>=0&&b>a){try{return JSON.parse(t.slice(a,b+1))}catch(e){}}throw{code:'invalid_json',text:t}}
