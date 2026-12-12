@@ -171,6 +171,7 @@ nav .links a[aria-current=true]:not(.btn){background:var(--soft);color:var(--hot
 .tog input{width:20px;height:20px;accent-color:var(--hot)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px}
 .job{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:10px;box-shadow:0 10px 24px -20px rgba(0,0,0,.4)}
+.jimg{position:relative;margin:-18px -18px 2px;aspect-ratio:2/1;overflow:hidden;border-radius:17px 17px 0 0;background:var(--line)}.jimg img{width:100%;height:100%;object-fit:cover;display:block}.jimg figcaption{position:absolute;right:8px;bottom:6px}.jimg figcaption a{font-size:10.5px;color:#fff;background:rgba(0,0,0,.5);padding:2px 7px;border-radius:99px;text-decoration:none}.jimg.big{margin:0 0 12px;border-radius:14px;aspect-ratio:5/2}
 .job h3{font-size:20px;font-weight:800}.org{font-weight:600;color:var(--mut);font-size:14px}
 .tags{display:flex;flex-wrap:wrap;gap:6px}.tag{font-size:12px;font-weight:600;padding:3px 9px;border-radius:99px;background:var(--soft);white-space:nowrap}
 .tag.ok{color:var(--hotT)}.tag.warn{color:var(--bad)}.tag.s{background:transparent;border:1px dashed var(--mut);color:var(--mut)}
@@ -486,6 +487,21 @@ const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const safeUrl=u=>/^https:\/\/[^\s"'<>]+$/i.test(String(u||''))?String(u):'';
 const CATS=['Technology','Design & media','Business & sales','Health','Education','Agriculture','Hospitality & tourism','Engineering','Other'];
+// Real photos taken in Rwanda (free under the Unsplash License), one per job category.
+const CAT_IMG={
+ 'Technology':['1708613787385-8ff5858378ad','A laptop on a desk in a Kigali workspace','Michel Isamuna','nfGwIVp0ShA'],
+ 'Design & media':['1692019007901-798d6683a42f','A photographer holding a camera in Ruhengeri','Mad Knoxx Deluxe','BIElDAj04TQ'],
+ 'Business & sales':['1506682332771-2a887a4387a8','A woman carrying bananas to sell in Gisenyi','maxime niyomwungeri','CJFC56lJx5A'],
+ 'Health':['1687986261123-b17f08f2796c','Kigali city at sunset','Jean Claude Akarikumutima','b-HnOOPRfTI'],
+ 'Education':['1678225892688-e4a3bd3d9214','A woman reading a book in Kigali','SHIMO yann','fCDF_WBmnqg'],
+ 'Agriculture':['1756245994771-f06fcaee3a36','A woman picking tea leaves in Kibuye','Tamrat TOULOUMON','ck83jhWtDCY'],
+ 'Hospitality & tourism':['1543148981-18199087786c','A host speaking at Charly Na Nina, Kigali','One zone Studio','oOe0ehYT1B0'],
+ 'Engineering':['1729843832879-284e28d1661d','A worker in a safety vest inspecting a tree in Rwanda','Its Adonis','kLkUO2-L2Ts'],
+ 'Other':['1641295438018-fb626fcdd87f','A busy street in Musanze','Dieuvain Musaghi','8yTyCF4epts']};
+function jobImg(j,big){
+  const c=CAT_IMG[j.cat]||CAT_IMG.Other,u=`https://images.unsplash.com/photo-${c[0]}?auto=format&fit=crop&q=70`;
+  return`<figure class="jimg${big?' big':''}"><img src="${u}&w=${big?900:600}" srcset="${u}&w=400 400w, ${u}&w=600 600w, ${u}&w=900 900w" sizes="${big?'(max-width:700px) 100vw, 640px':'(max-width:700px) 100vw, 360px'}" alt="${esc(c[1])}" loading="lazy" decoding="async" width="600" height="300"><figcaption><a href="https://unsplash.com/photos/${c[3]}?utm_source=akazi_hub&amp;utm_medium=referral" target="_blank" rel="noopener">Photo: ${esc(c[2])} / Unsplash</a></figcaption></figure>`;
+}
 const TYPES=['Full-time','Part-time','Internship','Volunteer','Gig / short task','Training / scholarship'];
 const DAY=864e5;
 const safeImg=u=>/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+\/=]+$/.test(String(u||''))?String(u):'';
@@ -511,7 +527,7 @@ function allJobs(){
     const st=(S.verify[pid]||{}).status||'pending';
     for(const j of (Array.isArray(p.jobs)?p.jobs:[])){
       if(!j||!j.id||!j.title)continue;
-      out.push({...j,pid,key:pid+':'+j.id,org:p.org||'Organisation',logo:p.logo||'',status:st,sample:!!p.sample,contact:p.contact||'',deadline:Number(j.deadline)||0,posted:Number(j.posted)||0});
+      out.push({...j,pid,key:pid+':'+j.id,org:p.org||'Organisation',logo:p.logo||'',status:st,sample:!!p.sample,demo:!!p.demo,contact:p.contact||'',deadline:Number(j.deadline)||0,posted:Number(j.posted)||0});
     }
   }
   return out;
@@ -1299,7 +1315,7 @@ function jobCard(j){
   const now=Date.now(),open=isOpen(j),urg=open&&j.deadline-now<DAY;
   const saved=(S.me?.saved||[]).includes(j.key),myId=Object.keys(myW()).find(id=>myW()[id].job===j.key&&!(myW()[id].ev||[]).some(x=>x.type==='withdraw')),applied=!!myId;
   const st=j.status!=='approved'?`<span class="tag warn">${esc(j.status==='pending'?'Awaiting verification':j.status)}</span>`:'<span class="tag ok">✓ Verified</span>';
-  return`<article class="job"><div class="tags"><span class="tag">${esc(j.cat||'Other')}</span><span class="tag">${esc(j.type||'')}</span><span class="tag">${esc(j.mode||'')}</span>${st}${j.sample?'<span class="tag s">Sample</span>':''}</div>
+  return`<article class="job">${jobImg(j)}<div class="tags"><span class="tag">${esc(j.cat||'Other')}</span><span class="tag">${esc(j.type||'')}</span><span class="tag">${esc(j.mode||'')}</span>${st}${j.sample?'<span class="tag s">Sample</span>':''}${j.demo?'<span class="tag s">Demo</span>':''}</div>
   <div class="jh">${logoHtml(j.org,j.logo)}<div><h3>${esc(j.title)}</h3><div class="org">${esc(j.org)}${j.location?' · '+esc(j.location):''}</div></div></div>
   <div class="cd ${open?(urg?'urgent':''):'closed'}"><span class="l">${open?'Closes '+esc(fmtDate(j.deadline)):'Applications closed'}</span><span class="t" data-dl="${j.deadline}">${esc(open?cdText(j.deadline):'Closed')}</span></div>
   <div class="acts"><button class="btn hot sm" type="button" data-open="${esc(j.key)}">${applied?'✓ '+esc(ST[rec(myId,S.uid,myW()[myId]).status])+' · track':'Details & apply'}</button><button class="btn sm ${saved?'on':''}" type="button" data-save="${esc(j.key)}" aria-pressed="${saved}">${saved?'★ Saved':'☆ Save'}</button></div></article>`;
@@ -1335,7 +1351,7 @@ function showJob(key){
    <label>How can the employer reach you?<input id="aContact" maxlength="120" value="${esc(prof().contact||S.account?.phone||S.account?.email||'')}" placeholder="Phone or email"></label>
    <p class="note" style="margin:0">${tailoredFor(key)?'Your CV tailored for this job is attached. ':''}${prof().cv?'Your CV file “'+esc(prof().cv.name)+'”, experience and education are attached.':'Tip: add your CV, experience and education in My CV &amp; profile, and tailor it to this job.'} Everything is encrypted so only this employer and you can read it.</p>
    <button class="btn hot" type="submit">Send application</button></form>`;
-  openModal(`<div class="tags"><span class="tag">${esc(j.cat)}</span><span class="tag">${esc(j.type)}</span><span class="tag">${esc(j.mode)}</span>${j.status==='approved'?'<span class="tag ok">✓ Verified</span>':'<span class="tag warn">Not yet verified</span>'}${j.sample?'<span class="tag s">Sample</span>':''}</div>
+  openModal(`${jobImg(j,true)}<div class="tags"><span class="tag">${esc(j.cat)}</span><span class="tag">${esc(j.type)}</span><span class="tag">${esc(j.mode)}</span>${j.status==='approved'?'<span class="tag ok">✓ Verified</span>':'<span class="tag warn">Not yet verified</span>'}${j.sample?'<span class="tag s">Sample</span>':''}</div>
   <div class="jh">${logoHtml(j.org,j.logo)}<h3 id="mTitle">${esc(j.title)}</h3></div><div class="org">${esc(j.org)}${j.location?' · '+esc(j.location):''}</div>
   <div class="cd ${open?(j.deadline-Date.now()<DAY?'urgent':''):'closed'}"><span class="l">${open?'Closes '+esc(fmtDate(j.deadline)):'Closed'}</span><span class="t" data-dl="${j.deadline}">${esc(cdText(j.deadline))}</span></div>
   <p class="desc">${esc(j.desc||'')}</p>${j.skills?`<p style="margin:0"><b>Skills:</b> ${esc(j.skills)}</p>`:''}
@@ -1394,6 +1410,12 @@ function hireTab(){
     return`${li(full,`<button class="btn sm" type="button" data-edit="${esc(j.id)}">Edit</button><button class="btn sm" type="button" data-adj="${esc(j.id)}" data-by="-1">−1 day</button><button class="btn sm" type="button" data-adj="${esc(j.id)}" data-by="1">+1 day</button><button class="btn sm" type="button" data-ext="${esc(j.id)}">+7 days</button>${isOpen(full)?`<button class="btn sm" type="button" data-shut="${esc(j.id)}">Cancel job</button>`:(j.closed?`<button class="btn sm" type="button" data-reopen="${esc(j.id)}">Reopen</button>`:'')}<button class="btn sm" type="button" data-del="${esc(j.id)}">Delete</button>`)}
     <div class="row" style="margin:0 0 10px 12px;justify-content:flex-start"><span class="note">${ap.length} applicant${ap.length===1?'':'s'}${ap.filter(r=>r.status==='submitted').length?` · ${ap.filter(r=>r.status==='submitted').length} new`:''}</span>${ap.length?`<button class="btn sm" type="button" data-rjob="${esc(S.uid+':'+j.id)}">Manage applicants</button>`:''}</div>`}).join(''):'<p class="mut">No jobs posted yet.</p>'}</div>`;
 }
+function demoAdmin(){
+  if(!S.owner||!window.__AKAZI_SERVER)return'';
+  return`<div class="panel" style="margin-top:16px"><h3>Demo employers (for presentations)</h3>
+   <p class="mut" style="margin-top:0">Turns the sample listings into real, open jobs from two demo employers that you can log in as. Job seekers can then apply, and the demo employer can shortlist and hold live interviews. Deadlines are moved to the coming days. You can run this again at any time.</p>
+   <form class="f" id="demoForm"><label>Password for both demo employer accounts<input id="demoPw" type="text" minlength="8" required autocomplete="off" placeholder="At least 8 characters"></label><button class="btn hot" type="submit">Set up demo employers</button></form><div id="demoOut"></div></div>`;
+}
 function adminTab(){
   const ps=Object.entries(S.posters).filter(([,p])=>p.org);
   const queue=ps.filter(([id])=>!S.verify[id]||S.verify[id].status==='pending');
@@ -1406,7 +1428,7 @@ function adminTab(){
   <div class="dgrid"><div class="panel"><h3>Waiting for verification (${queue.length})</h3>${queue.length?queue.map(row).join(''):'<p class="mut">Nothing waiting.</p>'}</div>
   <div class="panel"><h3>Reports (${reps.length})</h3>${reps.length?reps.sort((a,b)=>b.at-a.at).map(r=>{const j=all.find(x=>x.key===r.key);return`<div class="app"><b>${esc(j?j.title+' — '+j.org:'Deleted job')}</b><span class="note">${esc(fmtDate(r.at))} · by ${esc(nameOf(r.rid))}</span><p>${esc(r.reason)}</p><div style="display:flex;gap:6px;flex-wrap:wrap">${j?`<button class="btn sm" type="button" data-open="${esc(j.key)}">Open job</button><button class="btn sm" type="button" data-adel="${esc(j.key)}">Delete job</button>`:''}</div></div>`}).join(''):'<p class="mut">No reports.</p>'}</div></div>
   <div class="panel" style="margin-top:16px"><h3>Contact messages (${msgs.length})</h3>${msgs.length?msgs.map(m=>`<div class="app"><b>${esc(m.topic)} — ${esc(m.name)}</b><span>Reply to: ${esc(m.reach)} · <span class="note">${esc(fmtDate(m.at))}</span></span><p>${esc(m.msg)}</p></div>`).join(''):'<p class="mut">No messages yet.</p>'}</div>
-  <div class="panel" style="margin-top:16px"><h3>All businesses (${ps.length})</h3>${ps.length?ps.map(row).join(''):'<p class="mut">No businesses yet.</p>'}</div>${noticesAdmin()}`;
+  <div class="panel" style="margin-top:16px"><h3>All businesses (${ps.length})</h3>${ps.length?ps.map(row).join(''):'<p class="mut">No businesses yet.</p>'}</div>${noticesAdmin()}${demoAdmin()}`;
 }
 function renderDash(){
   renderNav();renderAuth();
@@ -1523,6 +1545,12 @@ document.addEventListener('submit',ev=>{
     if(r==='poster')jobs.push(savePoster({org:v('bOrg2'),tin:v('bTin2'),reg:v('bReg2'),activity:v('bAct2'),district:v('bDist2'),contact:v('bContact2')}));
     jobs.push(write('accounts/'+S.uid,x=>x.set(acc)));
     Promise.all(jobs).then(res=>{if(res.every(Boolean)){S.account=acc;document.activeElement?.blur();S.tab='';toast(editing?'Account updated.':'Account created. Welcome!');renderDash();location.hash='dashboard';$('#dashboard').scrollIntoView()}});
+    return}
+  if(f.id==='demoForm'){
+    const pw=v('demoPw'),btn=f.querySelector('button');btn.disabled=true;btn.textContent='Setting up…';
+    fetch('/api/demo',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:pw})}).then(r=>r.json().then(j=>{if(!r.ok)throw new Error(j.error||'Failed');return j}))
+     .then(j=>{$('#demoOut').innerHTML=`<p class="msg">Done. Log in as each demo employer once so applications can be encrypted for them, then apply from a job seeker account.</p><ul>${j.employers.map(e=>`<li><b>${esc(e.org)}</b>: ${esc(e.email)} · ${e.jobs} jobs</li>`).join('')}</ul><p class="note">Password: the one you just typed.</p>`;toast('Demo employers are ready.')})
+     .catch(e=>toast(e.message||'Could not set up demo employers.')).finally(()=>{btn.disabled=false;btn.textContent='Set up demo employers'});
     return}
   if(f.id==='fForm'){faqFilter();return}
   if(f.id==='jcForm'){jcAsk();return}
