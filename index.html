@@ -223,6 +223,9 @@ nav .links a[aria-current=true]:not(.btn){background:var(--soft);color:var(--hot
 .cvdoc header{border-bottom:2px solid var(--hot);padding-bottom:8px}.cvdoc h4{font:800 22px Archivo;margin:0}.cvdoc h5{font:800 13px Archivo;margin:10px 0 0;color:var(--hotT);letter-spacing:.02em}
 .cvdoc p{margin:0}.cvdoc ul{margin:2px 0;padding-left:20px}.cvh{font-weight:700}.cve{margin-top:4px}
 .cvnote{border-radius:12px;padding:10px 12px;background:color-mix(in srgb,var(--sun) 16%,var(--card));font-size:14px}.cvnote.ok{background:color-mix(in srgb,var(--hot) 10%,var(--card))}.cvnote ul{margin:4px 0 0;padding-left:18px}
+.gbtn{display:inline-flex;align-items:center;justify-content:center;gap:10px;background:#fff;color:#1f1f1f;border:1.5px solid #dadce0;font-weight:600}.gbtn:hover{border-color:#9aa0a6}
+.or{display:flex;align-items:center;gap:10px;color:var(--mut);font-size:13px}.or::before,.or::after{content:"";flex:1;border-top:1px solid var(--line)}
+.linkbtn{background:none;border:0;padding:0;color:var(--link);font:inherit;text-decoration:underline;cursor:pointer}
 .tailor{margin-top:16px;display:grid;gap:12px}.tlchat{display:grid;gap:10px;max-height:min(560px,70vh);overflow:auto;padding:2px}.tlchat .jb.bot{justify-self:start;max-width:92%}
 .tailor .jcomp{display:flex}.tailor .jcomp textarea{flex:1;min-width:0;width:auto;border:0;background:transparent;resize:none;min-height:44px;max-height:200px;padding:10px 8px;outline:none}.tailor select,.tailor input[type=file]{width:100%}
 .jb{padding:12px 14px;border-radius:16px;font-size:15px;overflow-wrap:anywhere}.jb p{margin:0;white-space:pre-wrap}
@@ -581,40 +584,176 @@ function renderNav(){const r=myRole();
   if(r)$('#navUser').innerHTML=`${esc(S.account.name||'Me')} <b>${esc(ROLES[r]?.l||r)}</b>`;}
 function renderSide(){const R=ROLES[S.role];$('#sideTitle').textContent=R.t;$('#sideList').innerHTML=R.li.map(x=>`<li>${esc(x)}</li>`).join('');$('#sideWho').textContent=R.w}
 function roleButtons(lock){return`<div class="roles" role="group" aria-label="Account type">${Object.entries(ROLES).map(([k,R])=>`<button type="button" data-role="${k}" aria-pressed="${S.role===k}" ${k==='admin'&&!S.owner?'disabled':''} ${lock?'disabled':''}>${R.l}<small>${R.d}</small></button>`).join('')}</div>`}
-function signupForm(){
-  const r=S.role,a=S.account||{},p=myPoster(),pr=prof(),cats=S.me?.cats||[],editing=!!a.role;
-  const common=`<div class="two"><label>Full name<input id="uName" autocomplete="name" maxlength="80" required value="${esc(a.name||S.myName||'')}"></label><label>Phone number<input id="uPhone" type="tel" autocomplete="tel" maxlength="30" placeholder="+250 7…" value="${esc(a.phone||'')}"></label></div>
-   <label>Email<input id="uEmail" type="email" autocomplete="email" maxlength="120" value="${esc(a.email||'')}"></label>`;
-  let extra='';
-  if(r==='worker')extra=`<div class="two"><label>Main skills<input id="uSkills" maxlength="200" placeholder="e.g. Excel, sales, design" value="${esc(pr.skills||'')}"></label><label>District / city<input id="uDist" maxlength="60" placeholder="e.g. Kigali" value="${esc(pr.district||'')}"></label></div>
+/* ---------- website accounts: one-step sign-up, Google, phone code ---------- */
+const WA={method:'email',phoneStep:'num',phone:'',inStep:'num',inPhone:'',note:'',vals:{}};
+const webMethods=()=>window.__AKAZI_METHODS||{};
+window.__akaziAuthUi=(mode,note,role)=>{S.atab=mode==='login'?'in':'up';if(role&&ROLES[role]&&role!=='admin'){S.role=role;S.rolePicked=true}WA.note=note||'';renderAuth(true);$('#login')?.scrollIntoView({behavior:'smooth'})};
+const G_ICON='<svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3 0 5.8 1.1 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3 0 5.8 1.1 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
+function roleExtra(r){
+  const a=S.account||{},p=myPoster(),pr=prof(),cats=S.me?.cats||WA.vals.cats||[];
+  if(r==='worker')return`<div class="two"><label>Main skills<input id="uSkills" maxlength="200" placeholder="e.g. Excel, sales, design" value="${esc(pr.skills||'')}"></label><label>District / city<input id="uDist" maxlength="60" placeholder="e.g. Kigali" value="${esc(pr.district||'')}"></label></div>
    <label>Date of birth<input id="uBirth" type="date" value="${esc(a.birth||'')}"></label>
    <fieldset class="biz"><legend>Work you can do or want to do *</legend><div class="chips">${CATS.map(c=>`<label><input type="checkbox" name="uc" value="${esc(c)}" ${cats.includes(c)?'checked':''}> ${esc(c)}</label>`).join('')}</div></fieldset>`;
-  if(r==='poster')extra=`<fieldset class="biz"><legend>Your business</legend>
+  if(r==='poster')return`<fieldset class="biz"><legend>Your business</legend>
    <label>Registered name (as on the certificate) *<input id="bOrg2" maxlength="100" value="${esc(p.org||'')}"></label>
    <div class="two"><label>Company code / TIN *<input id="bTin2" inputmode="numeric" maxlength="9" placeholder="9 digits" value="${esc(p.tin||'')}"></label><label>Registered with<select id="bReg2">${['RDB','RCA (cooperative)','RGB (NGO / association)','Public institution'].map(o=>`<option ${p.reg===o?'selected':''}>${esc(o)}</option>`).join('')}</select></label></div>
    <div class="two"><label>Main activity<input id="bAct2" maxlength="80" value="${esc(p.activity||'')}"></label><label>District<input id="bDist2" maxlength="60" value="${esc(p.district||'')}"></label></div>
    <label>Public contact for applicants<input id="bContact2" maxlength="120" placeholder="Business phone or email" value="${esc(p.contact||'')}"></label></fieldset>`;
-  if(r==='founder')extra=`<p class="msg" style="margin:0">${S.admin?'You already have Editor access, so board team tools open as soon as you create the account.':'After you create this account, the Admin approves it and gives you Editor access in the Share menu. Until then board team tools stay locked.'}</p>`;
-  if(r==='admin')extra=`<p class="msg" style="margin:0">You own this board, so you can hold the Admin account.</p>`;
-  return`<form class="f" id="signupForm">${common}${extra}
+  if(r==='founder')return`<p class="msg" style="margin:0">${S.admin?'You already have board team access, so board team tools open as soon as you create the account.':'After you create this account, the Admin approves it. Until then board team tools stay locked.'}</p>`;
+  if(r==='admin')return`<p class="msg" style="margin:0">You own this board, so you can hold the Admin account.</p>`;
+  return'';
+}
+function roleVals(f,r,editing){
+  const v=id=>(f.querySelector('#'+id)?.value||'').trim();
+  if(!v('uName')){toast('Enter your full name.');return null}
+  if(!editing&&!f.querySelector('#uTerms')?.checked){toast('Tick the agreement box to continue.');return null}
+  if(r==='admin'&&!S.owner){toast('Only the board owner can be Admin.');return null}
+  const cats=[...f.querySelectorAll('[name=uc]:checked')].map(x=>x.value);
+  if(r==='worker'&&!cats.length){toast('Pick at least one kind of work.');return null}
+  if(r==='poster'&&(!v('bOrg2')||!/^\d{9}$/.test(v('bTin2')))){toast('Enter the registered name and a 9-digit TIN.');return null}
+  return{role:r,name:v('uName'),phone:v('uPhone'),email:v('uEmail'),birth:v('uBirth'),cats,skills:v('uSkills'),district:v('uDist'),
+    poster:r==='poster'?{org:v('bOrg2'),tin:v('bTin2'),reg:v('bReg2'),activity:v('bAct2'),district:v('bDist2'),contact:v('bContact2')}:null};
+}
+function createAccount(x,editing){
+  const r=x.role,prev=S.account||{};
+  const acc={...clone(prev),role:r,name:x.name,phone:x.phone||'',email:x.email||'',created:prev.created||Date.now(),updated:Date.now()};
+  if(r==='worker')acc.birth=x.birth||'';
+  if(r!=='founder')delete acc.founderOk;
+  const jobs=[];
+  if(r==='worker'){saveMe({cats:x.cats||[]});jobs.push(saveProf({skills:x.skills||'',district:x.district||'',contact:x.phone||x.email||''}))}
+  if(r==='poster')jobs.push(savePoster(x.poster||{}));
+  jobs.push(write('accounts/'+S.uid,w=>w.set(acc)));
+  return Promise.all(jobs).then(res=>{if(!res.every(Boolean))return false;S.account=acc;document.activeElement?.blur();S.tab='';toast(editing?'Account updated.':'Account created. Welcome to AKAZI HUB!');renderDash();location.hash='dashboard';$('#dashboard')?.scrollIntoView();return true});
+}
+/* Details typed on the sign-up form wait here while the person signs in with Google or a phone code. */
+const PENDING='akaziPendingSignup';
+function keepPending(vals){try{sessionStorage.setItem(PENDING,JSON.stringify({...vals,at:Date.now()}))}catch{}}
+function dropPending(){try{sessionStorage.removeItem(PENDING)}catch{}}
+let pendingDone=false;
+function applyPending(){
+  if(pendingDone||!S.uid)return;let p=null;try{p=JSON.parse(sessionStorage.getItem(PENDING)||'null')}catch{}
+  if(!p||!p.role||Date.now()-(p.at||0)>18e5){dropPending();return}
+  pendingDone=true;dropPending();
+  if(p.role==='admin'&&!S.owner)p.role='worker';
+  p.email=p.email||S.myEmail||'';
+  createAccount(p,false).then(ok=>{if(!ok)toast('Your account details couldn’t be saved. Please fill in the form again.')});
+}
+function wSubmitLabel(){const m=WA.method;return m==='google'?'Continue with Google':m==='phone'?(WA.phoneStep==='code'?'Verify code & create account':'Text me a code'):'Create '+esc(ROLES[S.role]?.l.toLowerCase()||'')+' account'}
+function webSignupHtml(){
+  const m=webMethods(),r=S.role==='admin'&&!S.owner?'worker':S.role,V=WA.vals;
+  if(WA.method==='google'&&!m.google||WA.method==='phone'&&!m.phone)WA.method='email';
+  const opt=(k,l,on)=>on?`<label><input type="radio" name="wm" value="${k}" ${WA.method===k?'checked':''}> ${l}</label>`:'';
+  const hid=k=>WA.method===k?'':'hide';
+  return`${roleButtons(false)}<form class="f" id="wSignup" novalidate>
+   <div class="two"><label>Full name *<input id="uName" autocomplete="name" maxlength="80" required value="${esc(V.uName||'')}"></label><label>Phone number${WA.method==='phone'?' *':''}<input id="uPhone" type="tel" autocomplete="tel" maxlength="30" placeholder="078 123 4567" value="${esc(V.uPhone||'')}" ${WA.phoneStep==='code'&&WA.method==='phone'?'readonly':''}></label></div>
+   <label>Email${WA.method==='email'?' *':''}<input id="uEmail" type="email" autocomplete="email" maxlength="120" value="${esc(V.uEmail||'')}"></label>
+   ${roleExtra(r)}
+   <fieldset class="biz"><legend>How will you log in?</legend>
+    ${m.google||m.phone?`<div class="chips">${opt('email','Email &amp; password',true)}${opt('google','Google account',m.google)}${opt('phone','Phone number (SMS code)',m.phone)}</div>`:''}
+    <div data-wm="email" class="${hid('email')}"><label>Choose a password (at least 8 characters)<input id="uPw" type="password" minlength="8" autocomplete="new-password"></label></div>
+    <p data-wm="google" class="note ${hid('google')}" style="margin:0">Next you’ll pick your Google account. AKAZI HUB only receives your name and email.</p>
+    <div data-wm="phone" class="${hid('phone')}"><p class="note" style="margin:0" id="wpHint">${WA.phoneStep==='code'?`We sent a 6-digit code to ${esc(WA.phone)}. <button type="button" class="linkbtn" data-wa="rephone">Change number</button> · <button type="button" class="linkbtn" data-wa="resend">Send a new code</button>`:'We’ll text a 6-digit code to the phone number above. No password needed.'}</p>
+     <label class="${WA.phoneStep==='code'?'':'hide'}" id="wpCodeL">6-digit code<input id="uCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="\\d{6}"></label></div>
+   </fieldset>
+   <label class="check"><input type="checkbox" id="uTerms" ${V.terms?'checked':''}> I agree to use AKAZI HUB honestly and respectfully</label>
+   <button class="btn hot" type="submit">${wSubmitLabel()}</button>
+   <p class="note" style="margin:0">Already have an account? <button type="button" class="linkbtn" data-atab="in">Log in</button></p></form>`;
+}
+function webLoginHtml(){
+  const m=webMethods();
+  return`<div class="f">${m.google?`<a class="btn gbtn" href="/api/oauth">${G_ICON} Continue with Google</a>`:''}
+   ${m.phone?`<form class="f" id="wPhoneIn" novalidate><label>Phone number<input id="wpNum" type="tel" autocomplete="tel" placeholder="078 123 4567" value="${esc(WA.inPhone||'')}" ${WA.inStep==='code'?'readonly':''}></label>
+     ${WA.inStep==='code'?`<label>6-digit code from the SMS<input id="wpCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6"></label><p class="note" style="margin:0"><button type="button" class="linkbtn" data-wa="inrephone">Change number</button> · <button type="button" class="linkbtn" data-wa="inresend">Send a new code</button></p>`:''}
+     <button class="btn" type="submit">${WA.inStep==='code'?'Verify and log in':'Text me a code'}</button></form>`:''}
+   ${m.google||m.phone?'<div class="or"><span>or with email</span></div>':''}
+   <form class="f" id="wLogin" novalidate><label>Email<input id="wlEmail" type="email" autocomplete="email" maxlength="200"></label><label>Password<input id="wlPw" type="password" autocomplete="current-password"></label><button class="btn hot" type="submit">Log in</button></form>
+   <p class="note" style="margin:0">New to AKAZI HUB? <button type="button" class="linkbtn" data-atab="up">Create an account</button></p></div>`;
+}
+function webAuthHtml(){return(WA.note?`<p class="msg" style="margin:0 0 12px">${esc(WA.note)}</p>`:'')+(S.atab==='in'?webLoginHtml():webSignupHtml())}
+async function waPost(path,data){
+  const r=await fetch(path,{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+  const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'Something went wrong. Please try again.');return j}
+function waBtn(f,busy,label){f=document.getElementById(f.id)||f;const b=f.querySelector('button[type=submit]');if(!b)return;b.disabled=busy;b.textContent=label}
+async function waSubmit(f){
+  const v=id=>(f.querySelector('#'+id)?.value||'').trim();
+  if(f.id==='wLogin'){
+    if(!v('wlEmail')||!v('wlPw')){toast('Enter your email and password.');return}
+    waBtn(f,true,'Logging in…');
+    try{await waPost('/api/auth',{action:'login',email:v('wlEmail'),password:f.querySelector('#wlPw').value});location.reload()}catch(e){toast(e.message);waBtn(f,false,'Log in')}
+    return}
+  if(f.id==='wPhoneIn'){
+    if(WA.inStep!=='code'){waBtn(f,true,'Sending…');
+      try{const j=await waPost('/api/phone',{action:'send',phone:v('wpNum')});WA.inPhone=j.phone;WA.inStep='code';renderAuth(true);setTimeout(()=>$('#wpCode')?.focus(),30)}catch(e){toast(e.message);waBtn(f,false,'Text me a code')}
+      return}
+    if(!/^\d{6}$/.test(v('wpCode'))){toast('Enter the 6 digits from the SMS.');return}
+    waBtn(f,true,'Checking…');
+    try{const j=await waPost('/api/phone',{action:'verify',phone:WA.inPhone,code:v('wpCode')});if(j.created)S.atab='up';location.reload()}catch(e){toast(e.message);waBtn(f,false,'Verify and log in')}
+    return}
+  if(f.id==='wSignup'){
+    const r=S.role==='admin'&&!S.owner?'worker':S.role,vals=roleVals(f,r,false);if(!vals)return;const m=WA.method;
+    if(m==='email'){
+      if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(vals.email)){toast('Enter your email address.');return}
+      const pw=f.querySelector('#uPw').value;if(pw.length<8){toast('Use a password of at least 8 characters.');return}
+      keepPending(vals);waBtn(f,true,'Creating your account…');
+      try{await waPost('/api/auth',{action:'signup',name:vals.name,email:vals.email,password:pw});location.reload()}catch(e){dropPending();toast(e.message);waBtn(f,false,wSubmitLabel())}
+      return}
+    if(m==='google'){keepPending(vals);location.href='/api/oauth';return}
+    if(m==='phone'){
+      if(WA.phoneStep!=='code'){
+        if(!vals.phone){toast('Enter your phone number.');return}
+        waBtn(f,true,'Sending…');
+        try{const j=await waPost('/api/phone',{action:'send',phone:vals.phone});WA.phone=j.phone;WA.phoneStep='code';WA.vals.uPhone=j.phone;renderAuth(true);const ph=$('#uPhone');if(ph)ph.value=j.phone;$('#uCode')?.focus()}
+        catch(e){toast(e.message);waBtn(f,false,wSubmitLabel())}
+        return}
+      if(!/^\d{6}$/.test(v('uCode'))){toast('Enter the 6 digits from the SMS.');return}
+      vals.phone=WA.phone;keepPending(vals);waBtn(f,true,'Checking…');
+      try{await waPost('/api/phone',{action:'verify',phone:WA.phone,code:v('uCode'),name:vals.name});location.reload()}catch(e){dropPending();toast(e.message);waBtn(f,false,wSubmitLabel())}
+    }
+  }
+}
+function waClick(b){
+  const a=b.dataset.wa;
+  if(a==='rephone'){WA.phoneStep='num';WA.phone='';renderAuth(true);$('#uPhone')?.focus();return}
+  if(a==='resend'){WA.phoneStep='num';renderAuth(true);$('#wSignup')?.requestSubmit();return}
+  if(a==='inrephone'){WA.inStep='num';WA.inPhone='';renderAuth(true);return}
+  if(a==='inresend'){WA.inStep='num';renderAuth(true);$('#wPhoneIn')?.requestSubmit();return}
+}
+document.addEventListener('change',e=>{const t=e.target;
+  if(t.name==='wm'){WA.method=t.value;const f=$('#wSignup');if(!f)return;f.querySelectorAll('[data-wm]').forEach(x=>x.classList.toggle('hide',x.dataset.wm!==WA.method));waBtn(f,false,wSubmitLabel());return}
+  if(t.closest?.('#wSignup')){if(t.name==='uc')WA.vals.cats=[...$('#wSignup').querySelectorAll('[name=uc]:checked')].map(x=>x.value);if(t.id==='uTerms')WA.vals.terms=t.checked}});
+document.addEventListener('input',e=>{const t=e.target;if(t.closest?.('#wSignup')&&['uName','uPhone','uEmail'].includes(t.id))WA.vals[t.id]=t.value});
+(()=>{const q=new URLSearchParams(location.search);const err=q.get('authError');
+  if(err||q.has('signedIn')){if(err)setTimeout(()=>{toast(err);S.atab='up';renderAuth(true);$('#login')?.scrollIntoView()},600);if(q.get('new'))S.atab='up';history.replaceState(null,'',location.pathname+location.hash)}})();
+function signupForm(){
+  const r=S.role,a=S.account||{},editing=!!a.role;
+  const common=`<div class="two"><label>Full name<input id="uName" autocomplete="name" maxlength="80" required value="${esc(a.name||S.myName||'')}"></label><label>Phone number<input id="uPhone" type="tel" autocomplete="tel" maxlength="30" placeholder="+250 7…" value="${esc(a.phone||'')}"></label></div>
+   <label>Email<input id="uEmail" type="email" autocomplete="email" maxlength="120" value="${esc(a.email||S.myEmail||'')}"></label>`;
+  return`<form class="f" id="signupForm">${common}${roleExtra(r)}
    ${editing?'':`<label class="check"><input type="checkbox" id="uTerms"> I agree to use AKAZI HUB honestly and respectfully</label>`}
    <button class="btn hot" type="submit" ${S.readOnly?'disabled':''}>${editing?'Save changes':'Create '+esc(ROLES[r].l.toLowerCase())+' account'}</button></form>`;
 }
-function renderAuth(){
+/* keep what someone typed when the sign-up area redraws (role switch, background refresh) */
+function formState(root){const o={};root?.querySelectorAll('input,select,textarea').forEach(e=>{if(e.type==='file')return;const k=e.id||(e.name?e.name+'='+e.value:'');if(!k)return;o[k]=e.type==='checkbox'||e.type==='radio'?e.checked:e.value});return o}
+function formRestore(root,o){root.querySelectorAll('input,select,textarea').forEach(e=>{if(e.type==='file'||e.name==='wm')return;const k=e.id||(e.name?e.name+'='+e.value:'');if(!(k in o))return;if(e.type==='checkbox'||e.type==='radio')e.checked=o[k];else if(!e.readOnly||!e.value)e.value=o[k]})}
+function renderAuth(force){
   renderSide();
   $('#aTabs').innerHTML=[['up',S.account?.role?'My account':'Create account'],['in','Log in']].map(([k,l])=>`<button role="tab" type="button" data-atab="${k}" aria-selected="${S.atab===k}">${l}</button>`).join('');
-  if(document.activeElement?.closest('#aBody form'))return;
+  if(!force&&document.activeElement?.closest('#aBody form'))return;
+  const web=!!window.__AKAZI_SERVER;
   let h;
   if(!S.loaded)h='<div class="empty">Loading…</div>';
+  else if(web&&S.db&&!S.uid)h=webAuthHtml();
   else if(!S.db||!S.uid)h=`<div class="welcome"><b>Log in with your Claude account</b><p class="mut" style="margin:0">AKAZI HUB uses your Claude sign-in, so there is no extra password to remember or leak. Open this page while signed in to claude.ai, then come back here to create your account.</p></div>`;
   else if(S.atab==='in'){
     const a=S.account;
-    h=a&&a.role?`<div class="welcome"><div class="av">${esc((a.name||'?').trim().charAt(0).toUpperCase())}</div><div><b style="font-size:18px">Welcome back, ${esc(a.name||'')}</b><div class="mut">Logged in with your Claude account as a <b>${esc(ROLES[a.role]?.l||a.role)}</b>.</div></div>
+    h=a&&a.role?`<div class="welcome"><div class="av">${esc((a.name||'?').trim().charAt(0).toUpperCase())}</div><div><b style="font-size:18px">Welcome back, ${esc(a.name||'')}</b><div class="mut">Logged in${web?'':' with your Claude account'} as a <b>${esc(ROLES[a.role]?.l||a.role)}</b>.</div></div>
       ${isBlocked(S.uid)?'<p class="status suspended" style="margin:0">This account is suspended. Contact the board team.</p>':''}
-      <a class="btn hot" href="#dashboard">Continue to my dashboard</a><p class="note" style="margin:0">To log out, sign out of claude.ai. Anyone else who logs in on their own Claude account gets their own AKAZI HUB account.</p></div>`
-     :`<div class="welcome"><b>No AKAZI HUB account yet${S.myName?' for '+esc(S.myName):''}</b><p class="mut" style="margin:0">You are signed in to Claude, but haven’t created an account on this board.</p><button class="btn hot" type="button" data-atab="up">Create an account</button></div>`;
+      <a class="btn hot" href="#dashboard">Continue to my dashboard</a><p class="note" style="margin:0">${web?'To log out, use Log out at the top of the page.':'To log out, sign out of claude.ai. Anyone else who logs in on their own Claude account gets their own AKAZI HUB account.'}</p></div>`
+     :`<div class="welcome"><b>No AKAZI HUB account yet${S.myName?' for '+esc(S.myName):''}</b><p class="mut" style="margin:0">${web?'You’re logged in, but haven’t chosen your account type yet.':'You are signed in to Claude, but haven’t created an account on this board.'}</p><button class="btn hot" type="button" data-atab="up">Create an account</button></div>`;
   } else h=roleButtons(!!S.account?.role&&false)+signupForm()+(S.account?.role?'<p class="note">Changing the account type keeps your saved jobs, applications and business details.</p>':'');
+  const keep=web?formState($('#aBody')):null;
   $('#aBody').innerHTML=h;
+  if(keep)formRestore($('#aBody'),keep);
 }
 function renderAccess(){
   const r=myRole();
@@ -1526,7 +1665,8 @@ function renderDash(){
 /* ---------- events ---------- */
 document.addEventListener('click',ev=>{
   const rl=ev.target.closest('[data-role]');if(rl&&!rl.disabled){S.role=rl.dataset.role;S.rolePicked=true;if(rl.tagName==='A'){S.atab='up';closeModal()}renderAuth();if(rl.tagName==='BUTTON')return}
-  const at=ev.target.closest('[data-atab]');if(at){S.atab=at.dataset.atab;renderAuth();return}
+  const wa=ev.target.closest('[data-wa]');if(wa){waClick(wa);return}
+  const at=ev.target.closest('[data-atab]');if(at){S.atab=at.dataset.atab;WA.note='';renderAuth(true);return}
   const b=ev.target.closest('button,[data-close]');if(!b)return;const d=b.dataset;
   if(ev.target===$('#modal')||'close' in d){closeModal();return}
   if('clear' in d){for(const id of ['q','hq','fCat','fType','fMode','hcat'])$('#'+id).value='';$('#fClosed').checked=false;S.cat='';renderCats();renderGrid();$('#q').focus();return}
@@ -1611,23 +1751,8 @@ document.addEventListener('submit',ev=>{
     if(file&&!/\.(pdf|docx|png|jpe?g)$/i.test(file.name)){toast('Upload a PDF, Word (.docx), PNG or JPG file.');return}
     const btn=f.querySelector('button[type=submit]');btn.disabled=true;btn.textContent='Saving…';
     saveProf(next).then(ok=>ok&&file?storeMyCV(file):ok).then(ok=>{btn.disabled=false;btn.textContent='Save CV & profile';if(ok){toast('CV & profile saved.');document.activeElement?.blur();renderDash()}});return}
-  if(f.id==='signupForm'){
-    const r=S.role,editing=!!S.account?.role;
-    if(!v('uName')){toast('Enter your full name.');return}
-    if(!editing&&!f.querySelector('#uTerms')?.checked){toast('Tick the agreement box to continue.');return}
-    if(r==='admin'&&!S.owner){toast('Only the board owner can be Admin.');return}
-    if(r==='worker'&&!f.querySelectorAll('[name=uc]:checked').length){toast('Pick at least one kind of work.');return}
-    if(r==='poster'&&(!v('bOrg2')||!/^\d{9}$/.test(v('bTin2')))){toast('Enter the registered name and a 9-digit TIN.');return}
-    const prev=S.account||{};
-    const acc={...clone(prev),role:r,name:v('uName'),phone:v('uPhone'),email:v('uEmail'),created:prev.created||Date.now(),updated:Date.now()};
-    if(r==='worker')acc.birth=v('uBirth');
-    if(r!=='founder')delete acc.founderOk;
-    const jobs=[];
-    if(r==='worker'){saveMe({cats:[...f.querySelectorAll('[name=uc]:checked')].map(x=>x.value)});jobs.push(saveProf({skills:v('uSkills'),district:v('uDist'),contact:v('uPhone')||v('uEmail')}))}
-    if(r==='poster')jobs.push(savePoster({org:v('bOrg2'),tin:v('bTin2'),reg:v('bReg2'),activity:v('bAct2'),district:v('bDist2'),contact:v('bContact2')}));
-    jobs.push(write('accounts/'+S.uid,x=>x.set(acc)));
-    Promise.all(jobs).then(res=>{if(res.every(Boolean)){S.account=acc;document.activeElement?.blur();S.tab='';toast(editing?'Account updated.':'Account created. Welcome!');renderDash();location.hash='dashboard';$('#dashboard').scrollIntoView()}});
-    return}
+  if(f.id==='signupForm'){const editing=!!S.account?.role,vals=roleVals(f,S.role,editing);if(vals)createAccount(vals,editing);return}
+  if(f.id==='wLogin'||f.id==='wPhoneIn'||f.id==='wSignup'){waSubmit(f);return}
   if(f.id==='demoForm'){
     const pw=v('demoPw'),btn=f.querySelector('button');btn.disabled=true;btn.textContent='Setting up…';
     fetch('/api/demo',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:pw})}).then(r=>r.json().then(j=>{if(!r.ok)throw new Error(j.error||'Failed');return j}))
@@ -1710,7 +1835,7 @@ renderGrid();renderDash();
   let db=null,user=null;
   try{[db,user]=await Promise.all([window.claude?.use('db'),window.claude?.use('user')])}catch(e){}
   S.db=db||null;S.user=user||null;
-  if(user){try{S.uid=await user.id();S.admin=!!(await user.canEdit());S.owner=!!(await user.isOwner());const me=await user.me();if(me&&me.name){S.myName=me.name;$('#who').textContent='Signed in as '+me.name}}catch(e){}}
+  if(user){try{S.uid=await user.id();S.admin=!!(await user.canEdit());S.owner=!!(await user.isOwner());const me=await user.me();if(me)S.myEmail=me.email||'';if(me&&me.name){S.myName=me.name;$('#who').textContent='Signed in as '+me.name}}catch(e){}}
   if(!db){clearTimeout(timer);S.loaded=true;renderAll();return}
   const fill=(key,snap)=>{const o={};for(const d of snap.docs)if(d.exists)o[d.id]=d.data()||{};S[key]=o};
   let first=0;const done=()=>{if(++first>=4){clearTimeout(timer);S.loaded=true}renderAll()};
@@ -1723,7 +1848,7 @@ renderGrid();renderDash();
   db.collection('contact').onSnapshot(s=>{fill('contact',s);renderDash()},()=>{});
   db.collection('blocked').onSnapshot(s=>{fill('blocked',s);renderAll()},()=>{});
   if(S.admin)db.collection('accounts').onSnapshot(s=>{fill('accounts',s);renderDash()},()=>{});
-  if(S.uid)db.doc('accounts/'+S.uid).onSnapshot(s=>{S.account=s.exists?clone(s.data()):null;if(S.account?.role&&!S.rolePicked)S.role=S.account.role;renderDash()},()=>{S.account=null;renderDash()});
+  if(S.uid)db.doc('accounts/'+S.uid).onSnapshot(s=>{S.account=s.exists?clone(s.data()):null;if(S.account)dropPending();else applyPending();if(S.account?.role&&!S.rolePicked)S.role=S.account.role;renderDash()},()=>{S.account=null;renderDash()});
   db.collection('notices').onSnapshot(s=>{fill('notices',s);renderNotices();renderDash()},()=>{});
   window.claude.use('sample').then(async sm=>{JC.sample=sm||null;if(!sm){$('#jcState').textContent=window.__AKAZI_DEMO?'Demo website: links and AKAZI HUB matches are checked here; the AI verdict needs Claude.':'Job Check needs Claude, which isn’t available in this view.';if(!window.__AKAZI_DEMO)$('#jcSend').disabled=true;return}
     const lim=await sm.limits().catch(()=>null);JC.imgs=!!lim?.images;$('#jcImgL').classList.toggle('hide',!JC.imgs)}).catch(()=>{});

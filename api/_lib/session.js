@@ -1,5 +1,6 @@
 // Accounts and sessions: scrypt password hashes, HMAC-signed httpOnly cookie.
 import { scrypt as _scrypt, randomBytes, createHmac, timingSafeEqual } from 'node:crypto';
+export { createHmac, timingSafeEqual };
 import { promisify } from 'node:util';
 import { cmd, pipe, getDoc } from './kv.js';
 
@@ -7,7 +8,7 @@ const scrypt = promisify(_scrypt);
 const COOKIE = 'akazi_s';
 const MAX_AGE = 60 * 60 * 24 * 30; // 30 days
 
-function secret() {
+export function secret() {
   const s = process.env.SESSION_SECRET;
   if (!s || s.length < 32) throw Object.assign(new Error('SESSION_SECRET is not set'), { status: 503 });
   return s;
@@ -72,7 +73,7 @@ export async function createUser({ email, password, name }) {
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 200) throw Object.assign(new Error('Enter a valid email address.'), { status: 400 });
   if (String(password || '').length < 8) throw Object.assign(new Error('Use a password of at least 8 characters.'), { status: 400 });
   if (!name) throw Object.assign(new Error('Enter your name.'), { status: 400 });
-  const uid = 'u' + randomBytes(9).toString('base64url').replace(/[^A-Za-z0-9]/g, 'x');
+  const uid = newUid();
   const taken = await cmd('SET', 'ue:' + email, uid, 'NX');
   if (taken !== 'OK') throw Object.assign(new Error('An account with this email already exists. Log in instead.'), { status: 409 });
   const user = { id: uid, email, name, hash: await hashPassword(password), created: Date.now() };
@@ -88,10 +89,45 @@ export async function login({ email, password }) {
   if (rl[0] > 10) throw Object.assign(new Error('Too many attempts. Wait 15 minutes and try again.'), { status: 429 });
   const uid = await cmd('GET', 'ue:' + email);
   const user = uid ? await cmd('GET', 'u:' + uid) : null;
-  const ok = user ? await checkPassword(String(password || ''), JSON.parse(user).hash) : false;
+  const u = user ? JSON.parse(user) : null;
+  if (u && !u.hash) throw Object.assign(new Error(u.google ? 'This account signs in with Google. Use “Continue with Google”.' : 'This account signs in with a phone code. Use “Phone number”.'), { status: 401 });
+  const ok = u ? await checkPassword(String(password || ''), u.hash) : false;
   if (!ok) throw Object.assign(new Error('Wrong email or password.'), { status: 401 });
   await cmd('DEL', 'rl:login:' + email);
   return uid;
+}
+
+const newUid = () => 'u' + randomBytes(9).toString('base64url').replace(/[^A-Za-z0-9]/g, 'x');
+
+// Sign-in with Google or a phone code: finds the person's account, links it, or creates one (no password).
+// provider 'google': key = Google account id (sub). provider 'phone': key = phone number in +250… form.
+export async function externalUser({ provider, key, email, emailVerified, name }) {
+  const k = (provider === 'google' ? 'ug:' : 'up:') + key;
+  email = String(email || '').trim().toLowerCase();
+  name = String(name || '').trim().slice(0, 80);
+  let uid = await cmd('GET', k);
+  if (uid) return { uid, created: false };
+  // A verified Google email that already has an AKAZI HUB account: link it, keep the password too.
+  if (provider === 'google' && email && emailVerified) {
+    uid = await cmd('GET', 'ue:' + email);
+    if (uid) {
+      const raw = await cmd('GET', 'u:' + uid);
+      if (raw) {
+        const u = JSON.parse(raw);
+        u.google = key;
+        await pipe([['SET', 'u:' + uid, JSON.stringify(u)], ['SET', k, uid, 'NX']]);
+        return { uid, created: false };
+      }
+    }
+  }
+  uid = newUid();
+  if ((await cmd('SET', k, uid, 'NX')) !== 'OK') return { uid: await cmd('GET', k), created: false };
+  const user = { id: uid, email: '', name: name || (provider === 'phone' ? 'New member' : 'Google user'), hash: null, created: Date.now() };
+  if (provider === 'google') { user.google = key; if (email && emailVerified && (await cmd('SET', 'ue:' + email, uid, 'NX')) === 'OK') user.email = email; }
+  else user.phone = key;
+  await cmd('SET', 'u:' + uid, JSON.stringify(user));
+  await cmd('SET', 'owner', uid, 'NX');
+  return { uid, created: true };
 }
 
 export async function displayNames(ids) {

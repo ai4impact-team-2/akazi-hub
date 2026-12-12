@@ -10,6 +10,8 @@ demo-backend.js       Frontend ↔ backend client (falls back to a browser-only 
 interview-room.js     Live interview room: video call, recording with consent, playback
 api/                  Backend: Vercel Functions (Node.js 22+)
   auth.js             Sign up, log in, log out, current user
+  oauth.js            Continue with Google (OAuth / OpenID Connect)
+  phone.js            Log in with a phone number: 6-digit SMS code (Africa's Talking)
   db.js               Documents: read, write, delete, with access rules and protected application history
   ai.js               Job Check and CV Coach through Vercel AI Gateway
   jobpage.js          CV Coach: reads the text of a public job advert link
@@ -32,6 +34,10 @@ vercel.json
 |---|---|
 | `KV_REST_API_URL`, `KV_REST_API_TOKEN` | Added automatically when you connect an **Upstash for Redis** database (Vercel → Storage) |
 | `SESSION_SECRET` | A long random string (at least 32 characters) used to sign login cookies |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` *(optional)* | Turns on “Continue with Google”. See *Google sign-in* below |
+| `GOOGLE_REDIRECT_URI` *(optional)* | Only if you registered a redirect URI other than `https://<your domain>/api/oauth` |
+| `AT_USERNAME`, `AT_API_KEY` *(optional)* | Turns on phone-number log-in with SMS codes, from your Africa's Talking account. `AT_USERNAME=sandbox` uses their free test sandbox |
+| `AT_SENDER_ID` *(optional)* | Your approved SMS sender name (e.g. `AKAZIHUB`); leave it out to use Africa's Talking's default |
 | `AI_GATEWAY_MODEL` *(optional)* | Model ID for the AI assistant. Default: `anthropic/claude-sonnet-5.5` |
 | `AI_GATEWAY_API_KEY` *(optional)* | Only needed outside Vercel. On Vercel the AI Gateway uses the deployment's OIDC token |
 | `AI_REQUESTS_PER_HOUR` *(optional)* | AI requests allowed per user per hour (Job Check and CV Coach together). Default: 30 |
@@ -41,6 +47,22 @@ vercel.json
 | `CLOUDFLARE_TURN_KEY_ID`, `CLOUDFLARE_TURN_API_TOKEN` *(optional)* | Use Cloudflare's TURN service instead of the three variables above |
 
 ## Accounts and roles
+
+**Sign-up is one step.** On the Log in / Sign up section, people choose their account type (Worker, Job poster, Board team), fill in their details, and choose how they'll log in: email & password, Google, or a phone number with an SMS code. The Google and phone options only appear once their environment variables are set.
+
+### Google sign-in
+1. In [Google Cloud Console](https://console.cloud.google.com/apis/credentials), create a project, then **Create credentials → OAuth client ID → Web application**.
+2. Under *Authorized redirect URIs* add `https://akazi-hub-jpzn.vercel.app/api/oauth` (and your own domain's, if you add one).
+3. Set up the *OAuth consent screen* (app name AKAZI HUB, your support email) and publish it.
+4. Copy the client ID and secret into `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` in Vercel, then redeploy.
+
+### Phone log-in (SMS code)
+1. Create an account at [africastalking.com](https://africastalking.com) and an app for Rwanda.
+2. Copy the username and API key into `AT_USERNAME` and `AT_API_KEY` in Vercel, then redeploy. Top up SMS credit; each code is one SMS.
+3. Optional: request a sender ID (e.g. `AKAZIHUB`) and set `AT_SENDER_ID`.
+
+Codes last 10 minutes; each number can request 3 codes per 15 minutes and gets 5 tries per code. Only Rwandan mobile numbers (072/073/078/079) are accepted.
+
 
 - **The first account created becomes the board owner (Admin).**
 - **Board team:** people pick the Board team account type, and the Admin approves them under Accounts & team. Approval gives them the board team tools.
