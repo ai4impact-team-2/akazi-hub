@@ -7,7 +7,7 @@ if (window.claude) return; // running inside Claude: use the real services
 window.__AKAZI_DEMO = true;   // "not on claude.ai" (used for links to jobs on this site)
 var ready = fetch('/api/auth',{credentials:'same-origin',cache:'no-store'}).then(function(r){return r.ok?r.json():null}).catch(function(){return null});
 var services = ready.then(function(j){
-  if (j && j.ready) return startServer(j.user);
+  if (j && j.ready) { window.__AKAZI_METHODS = j.methods || {}; return startServer(j.user); }
   return startDemo(j ? 'The database isn’t connected yet, so data stays in this browser.' : 'Data stays in this browser.');
 });
 window.claude = { use: function(n){ return services.then(function(s){ return s[n] || null; }); } };
@@ -139,7 +139,7 @@ function startServer(me){
     onSnapshot:function(n,err){return sub(colSubs,c,n)},
     get:function(){return api('/api/db',{method:'POST',body:JSON.stringify({op:'batch',cols:[c]})}).then(function(r){return colSnap((r.cols&&r.cols[c])||[])})}}}
   var db={doc:doc,collection:col};
-  var user={id:function(){return Promise.resolve(me?me.id:null)},me:function(){return Promise.resolve(me?{id:me.id,name:me.name}:{id:null,name:''})},
+  var user={id:function(){return Promise.resolve(me?me.id:null)},me:function(){return Promise.resolve(me?{id:me.id,name:me.name,email:me.email||''}:{id:null,name:''})},
     isOwner:function(){return Promise.resolve(!!(me&&me.owner))},canEdit:function(){return Promise.resolve(!!(me&&me.admin))},can:function(){return Promise.resolve(null)},
     profiles:function(ids){return api('/api/profiles',{method:'POST',body:JSON.stringify({ids:ids})}).then(function(r){return r.profiles||{}}).catch(function(){return{}})}};
   var downloads={save:function(r){var b=r.data instanceof Blob?r.data:new Blob([r.data]);var u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=r.filename||'file';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},5000);return Promise.resolve({status:'saved'})}};
@@ -165,6 +165,7 @@ function startServer(me){
 /* ---- sign up / log in UI for the website ---- */
 var authBox=null;
 function openAuth(mode,note){
+  if(window.__akaziAuthUi){window.__akaziAuthUi(mode==='login'?'login':'signup',note);return}
   if(!authBox){
     authBox=document.createElement('div');authBox.id='akaziAuth';authBox.className='modal';authBox.setAttribute('role','dialog');authBox.setAttribute('aria-modal','true');authBox.setAttribute('aria-labelledby','akAuthT');
     authBox.innerHTML='<div class="box" style="max-width:440px"><button class="x" type="button" data-akx aria-label="Close">×</button><h3 id="akAuthT">Log in</h3><p class="note" id="akNote" style="margin:0"></p>'+
@@ -189,7 +190,7 @@ function setupAuthUi(me){
     var nav=document.querySelector('nav .links');
     if(me&&nav&&!document.getElementById('akOut')){var o=document.createElement('button');o.type='button';o.id='akOut';o.className='btn sm';o.textContent='Log out';o.onclick=function(){fetch('/api/auth',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:'{"action":"logout"}'}).then(function(){location.hash='';location.reload()})};nav.appendChild(o)}
     if(me)return;
-    document.addEventListener('click',function(e){var a=e.target.closest('#navLogin,[data-role],[href="#login"],[data-akopen]');if(!a||a.closest('#akaziAuth'))return;e.preventDefault();openAuth(a.dataset.akopen||'signup',a.dataset.akopen?'':'Create a free account to continue, or log in if you already have one.')},true);
+    document.addEventListener('click',function(e){var a=e.target.closest('#navLogin,[data-role],[href="#login"],[data-akopen]');if(!a||a.closest('#akaziAuth')||a.closest('#aBody'))return;e.preventDefault();if(window.__akaziAuthUi){window.__akaziAuthUi(a.dataset.akopen==='login'?'login':'signup','',a.dataset.role);return}openAuth(a.dataset.akopen||'signup',a.dataset.akopen?'':'Create a free account to continue, or log in if you already have one.')},true);
     var fix=function(){
       var w=document.querySelector('#aBody .welcome');
       if(w&&!w.dataset.ak){w.dataset.ak=1;w.innerHTML='<b>Log in or create your free AKAZI HUB account</b><p class="mut" style="margin:0">Job seekers, employers and the board team all start here. After that you choose your account type.</p><div class="row"><button class="btn hot" type="button" data-akopen="signup">Create account</button><button class="btn" type="button" data-akopen="login">Log in</button></div>'}

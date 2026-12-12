@@ -8,7 +8,8 @@ export async function GET(req) {
     if (!kvConfigured()) return json({ ready: false, user: null, reason: 'database' });
     if (!process.env.SESSION_SECRET) return json({ ready: false, user: null, reason: 'secret' });
     const u = await currentUser(req);
-    return json({ ready: true, user: u.uid ? { id: u.uid, name: u.name, email: u.email, owner: !!u.owner, admin: !!u.admin, level: u.level } : null });
+    const methods = { google: !!(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET), phone: !!(process.env.AT_USERNAME && process.env.AT_API_KEY) };
+    return json({ ready: true, methods, user: u.uid ? { id: u.uid, name: u.name, email: u.email, owner: !!u.owner, admin: !!u.admin, level: u.level } : null });
   } catch (e) { return fail(e); }
 }
 
