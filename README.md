@@ -13,12 +13,14 @@ api/                  Backend: Vercel Functions (Node.js 22+)
   oauth.js            Continue with Google (OAuth / OpenID Connect)
   phone.js            Log in with a phone number: 6-digit SMS code (Africa's Talking)
   db.js               Documents: read, write, delete, with access rules and protected application history
-  ai.js               Job Check and CV Coach through Vercel AI Gateway
+  ai.js               Job Check and CV Coach (Google Gemini, or Vercel AI Gateway if no Gemini key)
+  chat.js             AKAZI HUB Assistant: the chat bubble on every page (Google Gemini)
   jobpage.js          CV Coach: reads the text of a public job advert link
   profiles.js         Display names for user ids
   rtc.js              Live interviews: connects the applicant's and employer's browsers
   rec.js              Live interviews: stores and returns encrypted recordings (Vercel Blob)
   _lib/room.js        Who may join an interview room
+  _lib/gemini.js      Google Gemini client (AI Studio or Vertex AI express keys)
   _lib/kv.js          Upstash Redis REST client (no dependencies)
   _lib/session.js     Password hashing (scrypt) and signed session cookies
   _lib/rules.js       Who may read or write each path
@@ -38,6 +40,9 @@ vercel.json
 | `GOOGLE_REDIRECT_URI` *(optional)* | Only if you registered a redirect URI other than `https://<your domain>/api/oauth` |
 | `AT_USERNAME`, `AT_API_KEY` *(optional)* | Turns on phone-number log-in with SMS codes, from your Africa's Talking account. `AT_USERNAME=sandbox` uses their free test sandbox |
 | `AT_SENDER_ID` *(optional)* | Your approved SMS sender name (e.g. `AKAZIHUB`); leave it out to use Africa's Talking's default |
+| `GEMINI_API_KEY` | Google Gemini API key. Powers the AKAZI HUB Assistant, CV Coach and Job Check. Keep it only in Vercel (type *Sensitive*), never in the code |
+| `GEMINI_MODEL` *(optional)* | Gemini model ID. Default: `gemini-3.7-flash`; when Google says it's busy the server falls back to `gemini-3.5-flash-lite`, `gemini-3.6-flash`, `gemini-flash-latest` and `gemini-3.1-flash-lite` |
+| `CHAT_REQUESTS_PER_HOUR`, `CHAT_GUEST_REQUESTS_PER_HOUR` *(optional)* | Assistant messages per hour for logged-in users (default 40) and for visitors who aren't logged in, per network (default 15) |
 | `AI_GATEWAY_MODEL` *(optional)* | Model ID for the AI assistant. Default: `anthropic/claude-sonnet-5.5` |
 | `AI_GATEWAY_API_KEY` *(optional)* | Only needed outside Vercel. On Vercel the AI Gateway uses the deployment's OIDC token |
 | `AI_REQUESTS_PER_HOUR` *(optional)* | AI requests allowed per user per hour (Job Check and CV Coach together). Default: 30 |
@@ -69,6 +74,10 @@ Codes last 10 minutes; each number can request 3 codes per 15 minutes and gets 5
 - **Job posters:** employers' jobs stay hidden until the board team verifies the business.
 - **Privacy:** applications, CVs and status messages are encrypted in the browser, so only the applicant and the employer can read them.
 - **Protected history:** the server refuses any change to application history; entries can only be added.
+
+## AKAZI HUB Assistant
+
+The green **Ask AKAZI** bubble on every page opens a chat that answers questions about AKAZI HUB (accounts, applying, tracking, employers, verification, safety), suggests open jobs from the board, and helps people tailor their CV to a job, improve a CV or write an application message. Visitors can use it without logging in; logged-in users can also attach a screenshot of a CV or advert. For job seekers it links to CV Coach, which saves the tailored CV and attaches it to the application.
 
 ## CV Coach
 

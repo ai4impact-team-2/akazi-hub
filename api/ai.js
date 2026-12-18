@@ -1,8 +1,10 @@
-// AI for Job Check and CV tailoring, through Vercel AI Gateway.
-// On Vercel it signs in with the deployment's OIDC token; elsewhere set AI_GATEWAY_API_KEY.
+// AI for Job Check and CV tailoring.
+// Uses Google Gemini when GEMINI_API_KEY is set; otherwise Vercel AI Gateway
+// (on Vercel it signs in with the deployment's OIDC token; elsewhere set AI_GATEWAY_API_KEY).
 import { currentUser } from './_lib/session.js';
 import { pipe } from './_lib/kv.js';
 import { json, fail, body, sameOrigin } from './_lib/http.js';
+import { gemini, geminiConfigured } from './_lib/gemini.js';
 
 const MODEL = () => process.env.AI_GATEWAY_MODEL || 'anthropic/claude-sonnet-5.5';
 const PER_HOUR = () => Number(process.env.AI_REQUESTS_PER_HOUR || 30);
@@ -30,12 +32,25 @@ export async function POST(req) {
     }
     if (b.json) messages.unshift({ role: 'system', content: 'Reply with only the JSON value asked for: no Markdown fences, no other text.' });
 
+    const maxTokens = Math.min(Math.max(Number(b.maxTokens) || 2000, 256), 4000);
+    if (geminiConfigured()) {
+      try {
+        const r = await gemini(messages, { maxTokens, json: !!b.json });
+        return json({ text: r.text, truncated: r.truncated });
+      } catch (e) {
+        if (!e || !e.code) throw e;
+        // A rejected key or Google outage falls back to AI Gateway below, so CV Coach keeps working.
+        if (e.code === 'rate_limited' || e.code === 'blocked' || e.code === 'empty_completion') return json({ error: 'The AI service could not answer right now.', code: e.code }, e.status || 502);
+        console.error('Gemini failed, falling back to AI Gateway', e.code);
+      }
+    }
+
     const token = process.env.AI_GATEWAY_API_KEY || process.env.VERCEL_OIDC_TOKEN || req.headers.get('x-vercel-oidc-token');
     if (!token) return json({ error: 'AI is not set up on this server yet.', code: 'sampling_disabled' }, 503);
     const r = await fetch((process.env.AI_GATEWAY_URL || 'https://ai-gateway.vercel.sh/v1') + '/chat/completions', {
       method: 'POST',
       headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ model: MODEL(), messages, max_tokens: Math.min(Math.max(Number(b.maxTokens) || 2000, 256), 4000), user: user.uid }),
+      body: JSON.stringify({ model: MODEL(), messages, max_tokens: maxTokens, user: user.uid }),
     });
     const j = await r.json().catch(() => ({}));
     if (!r.ok) {
