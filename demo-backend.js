@@ -195,7 +195,7 @@ function setupAuthUi(me){
       var w=document.querySelector('#aBody .welcome');
       if(w&&!w.dataset.ak){w.dataset.ak=1;w.innerHTML='<b>Log in or create your free AKAZI HUB account</b><p class="mut" style="margin:0">Job seekers, employers and the board team all start here. After that you choose your account type.</p><div class="row"><button class="btn hot" type="button" data-akopen="signup">Create account</button><button class="btn" type="button" data-akopen="login">Log in</button></div>'}
       var d=document.querySelector('#dBody .empty');
-      if(d&&/Claude account/.test(d.textContent)&&!d.dataset.ak){d.dataset.ak=1;d.innerHTML='Log in to save jobs, apply and post. You can still browse the jobs above.<br><br><button class="btn hot" type="button" data-akopen="login">Log in</button> <button class="btn" type="button" data-akopen="signup">Create account</button>'}
+      if(d&&/save jobs, apply and post/.test(d.textContent)&&!d.dataset.ak){d.dataset.ak=1;d.innerHTML='Log in to save jobs, apply and post. You can still browse the jobs above.<br><br><button class="btn hot" type="button" data-akopen="login">Log in</button> <button class="btn" type="button" data-akopen="signup">Create account</button>'}
     };
     new MutationObserver(fix).observe(document.body,{childList:true,subtree:true});fix();
   });
