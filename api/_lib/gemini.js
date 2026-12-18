@@ -8,7 +8,7 @@ export const geminiConfigured = () => !!KEY();
 
 // First model that works is remembered for the life of the function instance.
 const MODELS = () => (process.env.GEMINI_MODEL ? [process.env.GEMINI_MODEL] : [])
-  .concat(['gemini-3.7-flash', 'gemini-flash-latest', 'gemini-2.5-flash'])
+  .concat(['gemini-3.7-flash', 'gemini-3.6-flash', 'gemini-flash-latest', 'gemini-2.5-flash'])
   .filter((m, i, a) => m && a.indexOf(m) === i);
 const HOSTS = [
   { name: 'aistudio', url: (m) => `https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent` },
@@ -38,14 +38,19 @@ function toGemini(messages) {
   return { sys, contents };
 }
 
-async function call(host, model, payload) {
-  const r = await fetch(host.url(model), {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'x-goog-api-key': KEY() },
-    body: JSON.stringify(payload),
-  });
-  const j = await r.json().catch(() => ({}));
-  return { ok: r.ok, status: r.status, j };
+async function call(host, model, payload, ms) {
+  try {
+    const r = await fetch(host.url(model), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': KEY() },
+      body: JSON.stringify(payload),
+      signal: AbortSignal.timeout(ms),
+    });
+    const j = await r.json().catch(() => ({}));
+    return { ok: r.ok, status: r.status, j };
+  } catch (e) {
+    return { ok: false, status: 504, j: { error: String(e && e.name || e) } };
+  }
 }
 
 // Returns { text, truncated }. Throws { status, code } on failure.
@@ -70,26 +75,30 @@ export async function gemini(messages, { maxTokens = 2000, json = false, system 
   const withThinking = (model) => /^gemini-3/.test(model)
     ? { ...base, generationConfig: { ...base.generationConfig, thinkingConfig: { thinkingLevel: 'low' } } } : base;
 
-  const tries = good ? [good] : HOSTS.flatMap((host) => MODELS().map((model) => ({ host, model })));
+  // Known-good host/model first, then every other combination.
+  const all = HOSTS.flatMap((host) => MODELS().map((model) => ({ host, model })));
+  const tries = good ? [good, ...all.filter((t) => t.host !== good.host || t.model !== good.model).filter((t) => t.host === good.host)] : all;
+  const started = Date.now();
   let lastErr = null;
   for (const t of tries) {
-    let r = await call(t.host, t.model, withThinking(t.model));
-    if (r.status === 400 && /thinking/i.test(JSON.stringify(r.j))) r = await call(t.host, t.model, base);
+    const left = 55000 - (Date.now() - started);
+    if (left < 5000) break;
+    let r = await call(t.host, t.model, withThinking(t.model), Math.min(30000, left));
+    if (r.status === 400 && /thinking/i.test(JSON.stringify(r.j))) r = await call(t.host, t.model, base, Math.min(30000, left));
     if (r.ok) {
-      good = t;
       const c = r.j.candidates?.[0];
       const text = (c?.content?.parts || []).filter((p) => p.text && !p.thought).map((p) => p.text).join('');
       if (!text.trim()) {
         const blocked = r.j.promptFeedback?.blockReason || c?.finishReason === 'SAFETY';
         throw { status: 502, code: blocked ? 'blocked' : 'empty_completion' };
       }
+      good = t;
       return { text, truncated: c?.finishReason === 'MAX_TOKENS', model: t.model };
     }
     lastErr = r;
-    console.error('Gemini error', t.host.name, t.model, r.status, JSON.stringify(r.j).slice(0, 400));
-    if (good) { good = null; break; }
-    if (r.status === 429) break; // quota: trying other models won't help
-    // 404 = model not on this host; 400/401/403 with a key problem = try the other host.
+    console.error('Gemini error', t.host.name, t.model, r.status, JSON.stringify(r.j).slice(0, 300));
+    // 429 = quota used up for this key: other models share it on the free tier, but try once more on a different model.
+    // 404 = model not on this host; 5xx/timeout = busy; 400/401/403 = key not for this host. Move on in each case.
   }
   const s = lastErr?.status;
   throw { status: s === 429 ? 429 : 502, code: s === 429 ? 'rate_limited' : s === 401 || s === 403 ? 'sampling_disabled' : 'upstream_error' };
