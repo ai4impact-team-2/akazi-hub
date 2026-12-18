@@ -39,7 +39,9 @@ export async function POST(req) {
         return json({ text: r.text, truncated: r.truncated });
       } catch (e) {
         if (!e || !e.code) throw e;
-        return json({ error: 'The AI service could not answer right now.', code: e.code }, e.status || 502);
+        // A rejected key or Google outage falls back to AI Gateway below, so CV Coach keeps working.
+        if (e.code === 'rate_limited' || e.code === 'blocked' || e.code === 'empty_completion') return json({ error: 'The AI service could not answer right now.', code: e.code }, e.status || 502);
+        console.error('Gemini failed, falling back to AI Gateway', e.code);
       }
     }
 
