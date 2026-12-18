@@ -41,7 +41,7 @@ vercel.json
 | `AT_USERNAME`, `AT_API_KEY` *(optional)* | Turns on phone-number log-in with SMS codes, from your Africa's Talking account. `AT_USERNAME=sandbox` uses their free test sandbox |
 | `AT_SENDER_ID` *(optional)* | Your approved SMS sender name (e.g. `AKAZIHUB`); leave it out to use Africa's Talking's default |
 | `GEMINI_API_KEY` | Google Gemini API key. Powers the AKAZI HUB Assistant, CV Coach and Job Check. Keep it only in Vercel (type *Sensitive*), never in the code |
-| `GEMINI_MODEL` *(optional)* | Gemini model ID. Default: `gemini-3.7-flash`, falling back to `gemini-flash-latest` and `gemini-2.5-flash` |
+| `GEMINI_MODEL` *(optional)* | Gemini model ID. Default: `gemini-3.7-flash`; when Google says it's busy the server falls back to `gemini-3.5-flash-lite`, `gemini-3.6-flash`, `gemini-flash-latest` and `gemini-3.1-flash-lite` |
 | `CHAT_REQUESTS_PER_HOUR`, `CHAT_GUEST_REQUESTS_PER_HOUR` *(optional)* | Assistant messages per hour for logged-in users (default 40) and for visitors who aren't logged in, per network (default 15) |
 | `AI_GATEWAY_MODEL` *(optional)* | Model ID for the AI assistant. Default: `anthropic/claude-sonnet-5.5` |
 | `AI_GATEWAY_API_KEY` *(optional)* | Only needed outside Vercel. On Vercel the AI Gateway uses the deployment's OIDC token |

@@ -8,7 +8,7 @@ export const geminiConfigured = () => !!KEY();
 
 // First model that works is remembered for the life of the function instance.
 const MODELS = () => (process.env.GEMINI_MODEL ? [process.env.GEMINI_MODEL] : [])
-  .concat(['gemini-3.7-flash', 'gemini-3.5-flash', 'gemini-3.6-flash', 'gemini-3.5-flash-lite', 'gemini-flash-latest', 'gemini-3.1-flash-lite'])
+  .concat(['gemini-3.7-flash', 'gemini-3.5-flash-lite', 'gemini-3.6-flash', 'gemini-flash-latest', 'gemini-3.1-flash-lite'])
   .filter((m, i, a) => m && a.indexOf(m) === i);
 const HOSTS = [
   { name: 'aistudio', url: (m) => `https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent` },
@@ -86,7 +86,7 @@ export async function gemini(messages, { maxTokens = 2000, json = false, system 
     if (t.host.name === 'vertex' && !keyRejected && !good) continue;
     const left = 55000 - (Date.now() - started);
     if (left < 4000) break;
-    const ms = Math.min(20000, left);
+    const ms = Math.min(tries.indexOf(t) === 0 ? 30000 : 20000, left);
     let r = await call(t.host, t.model, withThinking(t.model), ms);
     if (r.status === 400 && /thinking/i.test(JSON.stringify(r.j))) r = await call(t.host, t.model, base, ms);
     if (r.ok) {
