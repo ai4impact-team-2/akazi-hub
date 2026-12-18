@@ -8,7 +8,7 @@ export const geminiConfigured = () => !!KEY();
 
 // First model that works is remembered for the life of the function instance.
 const MODELS = () => (process.env.GEMINI_MODEL ? [process.env.GEMINI_MODEL] : [])
-  .concat(['gemini-3.7-flash', 'gemini-3.6-flash', 'gemini-flash-latest', 'gemini-2.5-flash'])
+  .concat(['gemini-3.7-flash', 'gemini-3.5-flash', 'gemini-3.6-flash', 'gemini-3.5-flash-lite', 'gemini-flash-latest', 'gemini-3.1-flash-lite'])
   .filter((m, i, a) => m && a.indexOf(m) === i);
 const HOSTS = [
   { name: 'aistudio', url: (m) => `https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent` },
@@ -77,14 +77,18 @@ export async function gemini(messages, { maxTokens = 2000, json = false, system 
 
   // Known-good host/model first, then every other combination.
   const all = HOSTS.flatMap((host) => MODELS().map((model) => ({ host, model })));
-  const tries = good ? [good, ...all.filter((t) => t.host !== good.host || t.model !== good.model).filter((t) => t.host === good.host)] : all;
+  // The Vertex endpoint is only tried when AI Studio rejects the key itself (401/403 or API_KEY_INVALID).
+  const tries = good ? [good, ...all.filter((t) => t.host === good.host && t.model !== good.model)] : all;
+  let keyRejected = false;
   const started = Date.now();
   let lastErr = null;
   for (const t of tries) {
+    if (t.host.name === 'vertex' && !keyRejected && !good) continue;
     const left = 55000 - (Date.now() - started);
-    if (left < 5000) break;
-    let r = await call(t.host, t.model, withThinking(t.model), Math.min(30000, left));
-    if (r.status === 400 && /thinking/i.test(JSON.stringify(r.j))) r = await call(t.host, t.model, base, Math.min(30000, left));
+    if (left < 4000) break;
+    const ms = Math.min(20000, left);
+    let r = await call(t.host, t.model, withThinking(t.model), ms);
+    if (r.status === 400 && /thinking/i.test(JSON.stringify(r.j))) r = await call(t.host, t.model, base, ms);
     if (r.ok) {
       const c = r.j.candidates?.[0];
       const text = (c?.content?.parts || []).filter((p) => p.text && !p.thought).map((p) => p.text).join('');
@@ -96,6 +100,7 @@ export async function gemini(messages, { maxTokens = 2000, json = false, system 
       return { text, truncated: c?.finishReason === 'MAX_TOKENS', model: t.model };
     }
     lastErr = r;
+    if (t.host.name === 'aistudio' && (r.status === 401 || r.status === 403 || /API_KEY_INVALID|API key not valid/i.test(JSON.stringify(r.j)))) keyRejected = true;
     console.error('Gemini error', t.host.name, t.model, r.status, JSON.stringify(r.j).slice(0, 300));
     // 429 = quota used up for this key: other models share it on the free tier, but try once more on a different model.
     // 404 = model not on this host; 5xx/timeout = busy; 400/401/403 = key not for this host. Move on in each case.
