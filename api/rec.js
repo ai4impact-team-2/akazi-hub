@@ -70,9 +70,9 @@ export async function POST(req) {
       let res = null;
       if (access !== 'public') {
         try { res = await put(name, buf, { ...opts, access: 'private' }); access = 'private'; }
-        catch (e) { if (access === 'private') throw e; access = 'public'; } // this store only takes public files
+        catch (e) { if (access === 'private') throw e; } // maybe this store only takes public files: try that below
       }
-      if (!res) res = await put(name, buf, { ...opts, access: 'public' });
+      if (!res) { res = await put(name, buf, { ...opts, access: 'public' }); access = 'public'; } // remembered only once it has worked
       return json({ ok: true, a: access });
     }
 

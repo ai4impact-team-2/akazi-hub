@@ -45,19 +45,21 @@ function readCookie(req) {
   if (want.length !== sig.length || !timingSafeEqual(Buffer.from(want), Buffer.from(sig))) return null;
   try {
     const p = JSON.parse(Buffer.from(payload, 'base64url').toString());
-    return p.exp > Date.now() ? p.uid : null;
+    return p.exp > Date.now() ? { uid: p.uid, issued: p.exp - MAX_AGE * 1000 } : null;
   } catch { return null; }
 }
 
 // Levels: 0 signed out, 1 view (suspended), 2 interact (member), 3 admin (board team), 4 owner.
 export async function currentUser(req) {
-  const uid = readCookie(req);
-  if (!uid) return { uid: null, level: 0 };
+  const s = readCookie(req);
+  if (!s) return { uid: null, level: 0 };
+  const uid = s.uid;
   const [userRaw, ownerId, accRaw, blockedRaw] = await pipe([
     ['GET', 'u:' + uid], ['GET', 'owner'], ['GET', 'd:accounts/' + uid], ['GET', 'd:blocked/' + uid],
   ]);
   if (!userRaw) return { uid: null, level: 0 };
   const user = JSON.parse(userRaw);
+  if (user.since && s.issued < user.since) return { uid: null, level: 0 }; // logged in before the account was secured
   const acc = accRaw ? JSON.parse(accRaw) : null;
   const blocked = blockedRaw ? JSON.parse(blockedRaw) : null;
   const owner = ownerId === uid;
@@ -107,7 +109,8 @@ export async function externalUser({ provider, key, email, emailVerified, name }
   name = String(name || '').trim().slice(0, 80);
   let uid = await cmd('GET', k);
   if (uid) return { uid, created: false };
-  // A verified Google email that already has an AKAZI HUB account: link it, keep the password too.
+  // A verified Google email that already has an AKAZI HUB account: link it. Email sign-up never proves the
+  // address is yours, so someone else may have set that password: remove it and end older log-ins.
   if (provider === 'google' && email && emailVerified) {
     uid = await cmd('GET', 'ue:' + email);
     if (uid) {
@@ -115,6 +118,8 @@ export async function externalUser({ provider, key, email, emailVerified, name }
       if (raw) {
         const u = JSON.parse(raw);
         u.google = key;
+        u.hash = null;
+        u.since = Date.now();
         await pipe([['SET', 'u:' + uid, JSON.stringify(u)], ['SET', k, uid, 'NX']]);
         return { uid, created: false };
       }

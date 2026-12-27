@@ -38,6 +38,8 @@ function historyKept(oldDoc, newDoc) {
     for (let i = 0; i < oe.length; i++) if (JSON.stringify(oe[i]) !== JSON.stringify(ne[i])) return false;
     if (o.env && JSON.stringify(o.env) !== JSON.stringify(n.env)) return false;
     if (o.at && o.at !== n.at) return false;
+    // who the application is for can't be switched: it decides who may join the interview and manage recordings
+    if (o.pid !== n.pid || o.job !== n.job || o.w !== n.w) return false;
   }
   return true;
 }
@@ -55,12 +57,27 @@ async function validateWrite(user, path, data, op) {
   }
   if (segs[0] === 'accounts' && segs.length === 2 && op === 'set') {
     const old = await getDoc(path);
-    if (!user.admin) {
-      // members can't approve themselves as board team or make themselves Admin
+    if (!user.owner) {
+      // only the board owner approves board team members (not members themselves, nor other board team members)
       if (old && old.founderOk) data.founderOk = true; else delete data.founderOk;
     }
     if (data.role === 'admin' && !(user.owner && segs[1] === user.uid)) throw Object.assign(new Error('Only the board owner can hold the Admin account'), { status: 403 });
   }
+}
+
+// "Verified" belongs to the details the board team checked. If an employer changes the registered name,
+// TIN or registry, they go back in the queue. A rejected employer goes back as soon as any detail is corrected.
+const IDENTITY = ['org', 'tin', 'reg'];
+const DETAILS = [...IDENTITY, 'activity', 'district', 'contact'];
+async function recheckBusiness(user, path, data, op) {
+  const segs = path.split('/');
+  if (segs[0] !== 'posters' || segs.length !== 2 || segs[1] !== user.uid || op !== 'set') return;
+  const ver = await getDoc('verify/' + user.uid);
+  if (!ver || !['approved', 'rejected'].includes(ver.status)) return;
+  const old = (await getDoc(path)) || {};
+  const keys = ver.status === 'approved' ? IDENTITY : DETAILS;
+  if (keys.every((k) => String(old[k] ?? '') === String(data[k] ?? ''))) return;
+  await setDoc('verify/' + user.uid, { status: 'pending', note: '', at: Date.now() });
 }
 
 export async function GET(req) {
@@ -83,6 +100,7 @@ export async function POST(req) {
     if (!['set', 'delete'].includes(op) || !validPath(path, true)) return json({ error: 'Bad request' }, 400);
     if (!allowed(path, 'write', user)) return json({ error: 'Not allowed', code: 'invalid_argument' }, 403);
     await validateWrite(user, path, data, op);
+    await recheckBusiness(user, path, data, op);
     if (op === 'set') await setDoc(path, data); else await delDoc(path);
     return json({ ok: true });
   } catch (e) { return fail(e); }
