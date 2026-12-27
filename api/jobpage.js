@@ -17,7 +17,11 @@ function privateIp(ip) {
       (a === 192 && b === 168) || (a === 100 && b >= 64 && b <= 127) || (a === 198 && (b === 18 || b === 19));
   }
   const s = ip.toLowerCase();
-  if (s.startsWith('::ffff:')) return privateIp(s.slice(7));
+  // IPv4 inside IPv6 (::ffff:127.0.0.1, which URLs rewrite as ::ffff:7f00:1, and NAT64 64:ff9b::): check the IPv4 part.
+  const dotted = /^(?:::(?:ffff:(?:0:)?)?|64:ff9b::)(\d+\.\d+\.\d+\.\d+)$/.exec(s);
+  if (dotted) return privateIp(dotted[1]);
+  const hex = /^(?:::(?:ffff:(?:0:)?)?|64:ff9b::)([0-9a-f]{1,4}):([0-9a-f]{1,4})$/.exec(s);
+  if (hex) { const a = parseInt(hex[1], 16), b = parseInt(hex[2], 16); return privateIp([a >> 8, a & 255, b >> 8, b & 255].join('.')); }
   return s === '::' || s === '::1' || s.startsWith('fc') || s.startsWith('fd') || s.startsWith('fe8') || s.startsWith('fe9') || s.startsWith('fea') || s.startsWith('feb');
 }
 
