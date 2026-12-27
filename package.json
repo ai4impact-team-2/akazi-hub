@@ -8,11 +8,17 @@
     "node": "26.x"
   },
   "scripts": {
-    "dev": "vercel dev"
+    "dev": "vercel dev",
+    "check": "node tests/check-syntax.js",
+    "test": "node --test tests/*.test.js"
   },
   "dependencies": {
     "@vercel/analytics": "^2.0.1",
     "@vercel/blob": "^2.9.0",
     "@vercel/speed-insights": "^2.1.1"
+  },
+  "packageManager": "npm@11.21.3",
+  "devDependencies": {
+    "turbo": "^2.11.17"
   }
 }

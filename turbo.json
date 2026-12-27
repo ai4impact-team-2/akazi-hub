@@ -1,0 +1,7 @@
+{
+  "$schema": "https://turborepo.dev/schema.json",
+  "tasks": {
+    "check": { "tags": ["ci"] },
+    "test": { "tags": ["ci"] }
+  }
+}
